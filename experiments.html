@@ -1,0 +1,349 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Experiments · VLA Memory POC</title>
+<meta name="description" content="How the VLA memory experiments work: platform, tasks, policies, start conditions, memory blocks, measures and the design of each point.">
+<meta property="og:title" content="Experiments · VLA Memory POC">
+<meta property="og:description" content="How the VLA memory experiments work: platform, tasks, policies, start conditions, memory blocks, measures and the design of each point.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a66c2"/><circle cx="22" cy="26" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 33v14M14 47h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 20h14M36 30h14M36 40h9" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/></svg><span><strong>VLA Memory POC</strong><small>Persistent memory for vision-language-action robots</small></span></a>
+    <a class="gh-link" href="https://github.com/SanaJayaKrishna/vla-memory-poc"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </div>
+  <nav class="tabs" aria-label="Site sections">
+    <div class="wrap tabs-inner">
+      <a href="index.html">Home</a>
+      <a href="experiments.html" aria-current="page">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="container.html">Container</a>
+      <a href="console.html">PM Console</a>
+      <a href="develop.html">Continue the work</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap page has-toc">
+<aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
+  <li><a href="#overview">Overview</a></li>
+  <li><a href="#platform">Platform</a></li>
+  <li><a href="#tasks">Tasks</a></li>
+  <li><a href="#policies">Policies</a></li>
+  <li><a href="#loop">How memory reaches the VLA</a></li>
+  <li><a href="#starts">Start conditions</a></li>
+  <li><a href="#memory">Memory blocks</a></li>
+  <li><a href="#measures">Measures and validity</a></li>
+  <li><a href="#phase1">Phase 1 design</a></li>
+  <li><a href="#point1">Point 1 design</a></li>
+  <li><a href="#point2">Point 2 design</a></li>
+  <li><a href="#point3">Point 3 design</a></li>
+  <li><a href="#history">How the scope evolved</a></li>
+  <li><a href="#glossary">Glossary</a></li>
+</ol></nav></aside>
+<article class="content">
+
+<div class="page-head">
+  <span class="eyebrow">Experiments</span>
+  <h1>How the experiments work</h1>
+  <p class="lead">Every experiment holds the robot, the VLA and the benchmark fixed and changes only the memory. The results are on the <a href="results.html">Results</a> page.</p>
+</div>
+
+<h2 id="overview">Overview</h2>
+<p>The question never changed: does persistent memory help a VLA in long-horizon tasks, and which kind? The work ran in two phases.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Phase</th><th>Dates (2026)</th><th>What it did</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Phase 1</strong>: the eight-step POC</td><td>10–17 Nov</td><td>Built the platform and tooling, then tested the radio task with two policies, five start conditions and three memory blocks.</td></tr>
+    <tr><td><strong>Phase 2</strong>: the four points</td><td>18–20 Nov</td><td>Re-ran the question on five tasks: in view (point 1), out of view without memory (point 2), and with memory in three-part tasks (point 3). Point 4 compares them.</td></tr>
+  </tbody>
+</table></div>
+<p>Two rules shaped phase 2. Point 2 must not let the policy re-find objects by habit, from where training usually put them. Point 3 must use three-part tasks built from tasks the VLA was trained on, with no large vision-language models.</p>
+
+<h2 id="platform">Platform</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Item</th><th>Value</th></tr></thead>
+  <tbody>
+    <tr><td>Benchmark</td><td>BEHAVIOR-1K 2026 challenge task set: 100 tasks, each with 300 training instances that have human demonstrations and 20 public test instances (301–320). An instance fixes the robot's start pose and where the task's objects are.</td></tr>
+    <tr><td>Simulator</td><td>OmniGibson from BEHAVIOR-1K <code>main</code> at <code>b544acb</code>, on NVIDIA Isaac Sim 6.0.1</td></tr>
+    <tr><td>Episode</td><td>Ends at success or after 1.5 × the mean human demonstration length (radio: 3,225 steps, 107.5 s). 30 simulation steps = 1 simulated second. Like the official evaluator, only the rooms a task needs are loaded.</td></tr>
+    <tr><td>Robot</td><td>Galaxea R1Pro (named <code>robot_r1</code> in the evaluator): holonomic wheeled base, torso, two arms with grippers, one head camera and two wrist cameras</td></tr>
+    <tr><td>Observation</td><td>Three RGB images at 224×224 (head and both wrists) and the robot's joint state; the VLA gets a 23-d state</td></tr>
+    <tr><td>Action</td><td>23-d: base velocity 3 (x, y, yaw), torso 4, left arm 7, left gripper 1, right arm 7, right gripper 1</td></tr>
+    <tr><td>Speed</td><td>About 7–8 simulation steps per wall-clock second, so a 107 s episode takes about 7 minutes</td></tr>
+    <tr><td>Hardware</td><td>Intel Xeon 6515P, one NVIDIA RTX PRO 6000 Blackwell Server Edition (96 GB), Ubuntu 26.04, driver 595.99.02, Docker</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="tasks">Tasks</h2>
+<p>Phase 2 uses five tasks: the five with the shortest demonstrations among Comet's 50 training tasks that need only one or two actions on one or two objects. They cover different rooms and actions. Comet's tasks use only three houses; the single-floor house was left out because its shortest task needs six skills and six objects.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task (benchmark name)</th><th>House</th><th>Rooms loaded</th><th>Action</th><th>Official command (abridged)</th></tr></thead>
+  <tbody>
+    <tr><td><code>turning_on_radio</code></td><td>lower</td><td>living room, kitchen, corridor, garden</td><td>press a button</td><td>Turn on the radio receiver that's on the table in the living room.</td></tr>
+    <tr><td><code>hanging_pictures</code></td><td>lower</td><td>same four</td><td>pick up, hang</td><td>Pick up the poster from the kitchen countertop and hang it on one of the wall nails in the kitchen.</td></tr>
+    <tr><td><code>spraying_for_bugs</code></td><td>lower</td><td>same four</td><td>pick up, spray</td><td>Pick up the pesticide atomizer in the garden and spray insectifuge to fully cover both potted plants in the garden.</td></tr>
+    <tr><td><code>attach_a_camera_to_a_tripod</code></td><td>upper</td><td>three bedrooms</td><td>pick up, attach</td><td>Attach the digital camera to the camera tripod in the bedroom.</td></tr>
+    <tr><td><code>clean_a_trumpet</code></td><td>upper</td><td>three bedrooms</td><td>pick up a tool, scrub</td><td>In the bedroom, pick up the scrub brush from the desk and scrub the cornet (trumpet) on the desk …</td></tr>
+  </tbody>
+</table><caption>Phase 1 step 4 also used <code>picking_up_trash</code> and <code>making_microwave_popcorn</code>.</caption></div>
+
+<h2 id="policies">Policies</h2>
+<p>Both policies are π0.5 vision-language-action models released for this robot. Neither was trained or fine-tuned for this POC.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Policy</th><th>Trained on</th><th>Inference</th><th>Used in</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Radio checkpoint</strong></td><td>human demos of <code>turning_on_radio</code> only (BEHAVIOR team's openpi release)</td><td>16-step action chunks; JAX capped at about 34 GB</td><td>phase 1 steps 3, 5, 6, 7 and probe B</td></tr>
+    <tr><td><strong>Comet pt50</strong> (<code>pi05-b1kpt50-cs32</code>)</td><td>50 BEHAVIOR-2025 tasks; 2nd place in the BEHAVIOR Challenge 2025</td><td>32-step action chunks; first query about 37 s (JAX compile)</td><td>phase 1 steps 3e, 4, 6c, 7c; all of points 1–3</td></tr>
+  </tbody>
+</table></div>
+<p>Comet and the simulator together use about 48 GB of the 96 GB GPU. The stock policy servers always use the task's own command, so the POC adds <strong>prompt-aware</strong> servers that pass the typed command to the model.</p>
+
+<h2 id="loop">How memory reaches the VLA</h2>
+<p>On every simulator step the sim server sends the robot's three camera images, its joint state and the current command to the policy server, and gets back one action. Before the VLA takes over, a <strong>start controller</strong> in the sim server can script the robot: turn it, drive it, or move objects. That controller is also where the memory blocks live.</p>
+
+<div class="diagram" role="img" aria-label="The memory path: the head camera feeds the memory every 10 steps. At hand-over the controller asks where the object is, gets a point, a room centre or a viewpoint, turns or drives the robot there, and the VLA acts from the new position.">
+<svg viewBox="0 0 980 190" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah2" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+  <text class="d-muted" x="167" y="22" text-anchor="middle">during the episode</text>
+  <text class="d-muted" x="652" y="22" text-anchor="middle">at hand-over</text>
+  <rect class="d-zone" x="10" y="32" width="318" height="120" rx="12"/>
+  <rect class="d-zone" x="346" y="32" width="624" height="120" rx="12"/>
+  <rect class="d-box" x="22" y="48" width="134" height="88" rx="8"/>
+  <text class="d-text" x="89" y="76" text-anchor="middle" font-weight="650">Head camera</text>
+  <text class="d-muted" x="89" y="98" text-anchor="middle">every 10 steps</text>
+  <text class="d-muted" x="89" y="116" text-anchor="middle">(0.33 s)</text>
+  <rect class="d-box" x="182" y="48" width="134" height="88" rx="8"/>
+  <text class="d-text" x="249" y="76" text-anchor="middle" font-weight="650">Memory writes</text>
+  <text class="d-muted" x="249" y="98" text-anchor="middle">objects seen, rooms,</text>
+  <text class="d-muted" x="249" y="116" text-anchor="middle">or CLIP frames</text>
+  <rect class="d-box accent" x="358" y="48" width="134" height="88" rx="8"/>
+  <text class="d-text" x="425" y="76" text-anchor="middle" font-weight="650">Ask</text>
+  <text class="d-muted" x="425" y="98" text-anchor="middle">“where is the</text>
+  <text class="d-muted" x="425" y="116" text-anchor="middle">poster?”</text>
+  <rect class="d-box accent" x="512" y="48" width="134" height="88" rx="8"/>
+  <text class="d-text" x="579" y="76" text-anchor="middle" font-weight="650">Answer</text>
+  <text class="d-muted" x="579" y="98" text-anchor="middle">a point, a room</text>
+  <text class="d-muted" x="579" y="116" text-anchor="middle">centre or a view</text>
+  <rect class="d-box accent" x="666" y="48" width="134" height="88" rx="8"/>
+  <text class="d-text" x="733" y="76" text-anchor="middle" font-weight="650">Controller</text>
+  <text class="d-muted" x="733" y="98" text-anchor="middle">turns in place, or</text>
+  <text class="d-muted" x="733" y="116" text-anchor="middle">A* path ≤ 0.5 m/s</text>
+  <rect class="d-box good" x="820" y="48" width="138" height="88" rx="8"/>
+  <text class="d-text" x="889" y="76" text-anchor="middle" font-weight="650">VLA acts</text>
+  <text class="d-muted" x="889" y="98" text-anchor="middle">from where the</text>
+  <text class="d-muted" x="889" y="116" text-anchor="middle">robot now stands</text>
+  <line class="d-line" x1="158" y1="92" x2="178" y2="92" marker-end="url(#ah2)"/>
+  <line class="d-line" x1="318" y1="92" x2="354" y2="92" marker-end="url(#ah2)"/>
+  <line class="d-line" x1="494" y1="92" x2="508" y2="92" marker-end="url(#ah2)"/>
+  <line class="d-line" x1="648" y1="92" x2="662" y2="92" marker-end="url(#ah2)"/>
+  <line class="d-line" x1="802" y1="92" x2="816" y2="92" marker-end="url(#ah2)"/>
+  <text class="d-muted" x="490" y="178" text-anchor="middle">The VLA never receives the memory: it only finds itself in a better place.</text>
+</svg>
+</div>
+<p>This design follows from the POC's first constraint, inference only: no released VLA takes a memory as input. So the measured gains are those of <strong>memory plus controller</strong>, not of a VLA reading a memory.</p>
+
+<h2 id="starts">Start conditions</h2>
+<p>The start controller sets up the situation before the VLA gets control. Only the robot's heading or the target's position changes; the house stays the same.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Code</th><th>Before the VLA takes over</th><th>Used in</th></tr></thead>
+  <tbody>
+    <tr><td><code>default</code></td><td>the benchmark's start pose</td><td>phase 1; point 1 diagnostics</td></tr>
+    <tr><td><code>face</code> (V0)</td><td>turned in place to face the target (with <code>face_with</code>, the middle of several task objects when they fit within 70°)</td><td>phase 1, point 1, point 2 C</td></tr>
+    <tr><td><code>away</code> (V1)</td><td>turned to face away; the target was never seen</td><td>phase 1</td></tr>
+    <tr><td><code>look_away</code> (V2)</td><td>faces the target for 2 s, then turns 180° with base commands</td><td>phase 1, point 2 A and B</td></tr>
+    <tr><td><code>tour</code> (V3)</td><td>visits every loaded room and turns 360° in each (teleported between rooms), then starts in the room farthest from the target</td><td>phase 1 step 6</td></tr>
+    <tr><td>probe B</td><td>as V2, but the target is moved to the floor beside the robot while it faces away</td><td>phase 1</td></tr>
+    <tr><td><code>relocate</code></td><td>before the look, the target is moved to free floor at least 2 m from every place it had in the 300 training instances</td><td>point 2 B and C</td></tr>
+    <tr><td><code>chain</code></td><td>C#1 drives past the C#3 object, C#2 old task, C#3 next task (see <a href="#point3">point 3</a>)</td><td>point 3</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="memory">Memory blocks</h2>
+<p>Each block sees the whole episode and does not know which object it will be asked for. In point 3 the object map and room memory record every object the camera sees, not only task objects.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Block</th><th>Writes (every 10 steps)</th><th>Answers</th><th>Robot is driven to</th></tr></thead>
+  <tbody>
+    <tr><td><strong>M0</strong> none</td><td>nothing</td><td>–</td><td>stays where it is</td></tr>
+    <tr><td><strong>M3</strong> picture memory</td><td>the head-camera frame's CLIP embeddings (full image, centre, four quarters) and the camera's position and heading</td><td>the frame best matching “a photo of a poster” (or radio), scored against four neutral texts</td><td>where that frame was taken, same heading</td></tr>
+    <tr><td><strong>M6</strong> room memory</td><td>the room of each object the camera sees (simulator labels, ray-cast visibility)</td><td>the room of the last-seen object of the asked category</td><td>that room's central free spot</td></tr>
+    <tr><td><strong>M4</strong> object map</td><td>position, first and last sighting of every object the camera sees (simulator labels, ray-cast visibility)</td><td>the last-seen object of the asked category</td><td>1 m from it, facing it</td></tr>
+    <tr><td><strong>M5</strong> oracle</td><td>nothing (reads the simulator)</td><td>the true position: the ceiling</td><td>1 m from it, facing it</td></tr>
+  </tbody>
+</table><caption>M1 (stage tracking) and M2 (keyframes + a vision-language model) were in the plan but never run: no large vision-language models was a rule of the POC.</caption></div>
+<p>The object map and room memory use the simulator's object labels on purpose: they test how the memory is organised, not a detector's errors. Their results are therefore a best case. Visibility means a ray from the camera reaches the object's centre first.</p>
+<p>The CLIP scoring rule for M3 was fixed before any run (the query score minus the mean score of four neutral texts), so the rule could not be tuned to the outcome. CLIP is <a href="https://huggingface.co/openai/clip-vit-large-patch14">openai/clip-vit-large-patch14</a> (428M parameters, about 33 ms per frame for six crops).</p>
+
+<h2 id="measures">Measures and validity</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Measure</th><th>Definition</th></tr></thead>
+  <tbody>
+    <tr><td>Success, q-score</td><td>the benchmark's goal check; q = the share of goal conditions met (also called goal score)</td></tr>
+    <tr><td><strong>Reach</strong></td><td>the target is within 1.5 m of the robot base and inside the head-camera image (projection only, no occlusion test), from the trace</td></tr>
+    <tr><td>Time to reach</td><td>seconds from a reference to Reach: hand-over, end of the turn, placement after the tour, or the C#3 command switch. Scripted turning and driving after the reference is counted</td></tr>
+    <tr><td>Reach within T s</td><td>runs that reach within T seconds of the reference</td></tr>
+    <tr><td>Picked up (grasp)</td><td>the object is held by the robot's grasp at any trace sample</td></tr>
+    <tr><td>Path, rooms, end room</td><td>from the trace</td></tr>
+    <tr><td>Memory answer error</td><td>distance on the floor between the memory's answer and the target's true position when asked</td></tr>
+    <tr><td>Memory size, write and query time</td><td>from the memory block's own statistics</td></tr>
+  </tbody>
+</table></div>
+<p>Every run leaves a folder with <code>run.json</code> (the request, the start controller's events with step numbers, the memory's answer and statistics, and the evaluator's result), <code>trace.jsonl</code> (robot pose and room, what each hand holds, and every task object's position, distance and visibility, every 10 steps) and two videos.</p>
+<h3>Validity checks</h3>
+<ul>
+  <li>A run is flagged when its target starts more than 0.15 m from where it starts in other runs of the same instance. This catches objects carried over from the previous episode. The check works only across several runs of an instance, so it is run over all batches of a policy together.</li>
+  <li>Grasps are released before each episode (since 14 Nov). In point 3 the whole scene is also restored before each run.</li>
+  <li>Point 3 counts a run only if C#1 really showed the object and the object was out of view when the command switched. These rules were set before the runs.</li>
+  <li>Counts are reported as “k of n”, not percentages, because most cells hold 1–6 runs.</li>
+</ul>
+
+<h2 id="phase1">Phase 1 design: the eight steps</h2>
+<p>Phase 1 used the radio task, where the first episode showed the robot driving to the radio and grasping it but never switching it on.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Step</th><th>What it did</th></tr></thead>
+  <tbody>
+    <tr><td>1–2</td><td>Container with persistent volumes; simulator, robot assets and checkpoints installed</td></tr>
+    <tr><td>3a–3c</td><td>Pipeline checks; first radio episode on instance 301</td></tr>
+    <tr><td>3d</td><td>Language test: radio checkpoint, 7 commands × 2 runs</td></tr>
+    <tr><td>3e, 3f</td><td>Comet with the same 7 commands; radio checkpoint as the control</td></tr>
+    <tr><td>4</td><td>Comet on five tasks, instances 301–302</td></tr>
+    <tr><td>5</td><td>Start conditions V0, V1, V2 without memory, radio checkpoint</td></tr>
+    <tr><td>6</td><td>House tour, then start in the far room, with and without memory</td></tr>
+    <tr><td>7</td><td>V2 with the oracle and the object map, both policies</td></tr>
+    <tr><td>probe B</td><td>The radio moved while the robot faced away: is a stored position kept current?</td></tr>
+    <tr><td>8</td><td>Conclusions against five memory properties set out before any run</td></tr>
+  </tbody>
+</table></div>
+<p>The five properties: <strong>A</strong> planner-agnostic (one memory serves any policy), <strong>B</strong> incremental update (follows changes in the world), <strong>C</strong> view-consistent identity, <strong>D</strong> explicit spatial relations, <strong>E</strong> compact retrieval.</p>
+
+<h2 id="point1">Point 1 design: five tasks, object in view</h2>
+<p>One multi-task checkpoint (Comet pt50) runs the five tasks with their official commands, on public test instances 301 and 302. Before the first frame the robot is turned in place to face the task objects: the middle of them when they fit within 70°, otherwise the first one. Plan <code>p1_inview</code>, 10 runs.</p>
+<p>A follow-up ran the same five tasks on <em>training</em> instances 2 and 3, which have human demonstrations, from the unchanged benchmark start (plan <code>p1_train</code>). That separates “unusual test instances” from “the policy cannot do this here”.</p>
+
+<h2 id="point2">Point 2 design: out of view, no memory</h2>
+<p>Each episode starts facing the task objects, as in point 1. A start script holds still for 2 s while the head camera sees the target, turns the robot 180° in place, and hands over to the VLA at step 165 (5.5 s). At hand-over the target is out of view in every run, and there is no memory. Same checkpoint, official commands, instances 301 and 302, and point 1's first object as the target.</p>
+<div class="callout note">
+  <span class="title">The “no cheating” rule</span>
+  The test instances put each target 0–0.21 m from where it stood in the 300 training instances of its task. A policy that learned “the poster is on the countertop” finds it there without remembering anything. So condition B moves the target, before the look, to free floor at least 2 m from all 300 training places. The spot is picked automatically: in the task's rooms, 1.5–4 m from the robot, in clear floor view of it, at least 1 m from other task objects. If no spot passes, the margin drops to 1 m and the run records that.
+</div>
+<div class="table-wrap"><table>
+  <thead><tr><th>Condition</th><th>Target</th><th>At hand-over</th><th class="num">Runs</th></tr></thead>
+  <tbody>
+    <tr><td><strong>A</strong>: usual place, out of view</td><td>where the instance puts it</td><td>out of view</td><td class="num">10</td></tr>
+    <tr><td><strong>B</strong>: moved, out of view</td><td>moved to free floor ≥ 2 m from every training place</td><td>out of view</td><td class="num">10 (8 count)</td></tr>
+    <tr><td><strong>C</strong>: moved, in view (control)</td><td>same spot as B, no turn</td><td>in view</td><td class="num">8 indoor (6 count)</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Why the control.</strong> The official commands name the usual place (“from the kitchen countertop”, “on the table in the living room”, “from the desk”), and Comet follows location words (phase 1). If the robot goes to the moved object when it can see it, its failure in B is the missing memory, not the command.</p>
+
+<h2 id="point3">Point 3 design: memory on three-part tasks</h2>
+<p>One episode is one continuous run in one house, in three parts. The design was fixed before the runs.</p>
+
+<div class="diagram" role="img" aria-label="Point 3 timeline: C#1, scripted, the robot drives past the C#3 object, looks for 2 seconds and drives back; C#2, the VLA does the old task until it grasps the object or 45 seconds pass; at the switch the held object is released, the command changes and the memory is asked; the controller drives to the answer; then the VLA acts until 90 seconds after the switch.">
+<svg viewBox="0 0 980 230" xmlns="http://www.w3.org/2000/svg">
+  <rect class="d-band script" x="10" y="40" width="240" height="110" rx="8"/>
+  <rect class="d-band vla" x="254" y="40" width="236" height="110" rx="8"/>
+  <rect class="d-band script" x="508" y="40" width="168" height="110" rx="8"/>
+  <rect class="d-band vla" x="680" y="40" width="290" height="110" rx="8"/>
+  <text class="d-title" x="130" y="66" text-anchor="middle">C#1 · pass through</text>
+  <text class="d-text" x="130" y="90" text-anchor="middle">drive past the C#3 object,</text>
+  <text class="d-text" x="130" y="108" text-anchor="middle">look 2 s, drive back</text>
+  <text class="d-muted" x="130" y="134" text-anchor="middle">scripted · 7.5–14.7 s</text>
+  <text class="d-title" x="372" y="66" text-anchor="middle">C#2 · old task</text>
+  <text class="d-text" x="372" y="90" text-anchor="middle">official command, until</text>
+  <text class="d-text" x="372" y="108" text-anchor="middle">grasp + 1 s or 45 s</text>
+  <text class="d-muted" x="372" y="134" text-anchor="middle">VLA · 9.7–45 s</text>
+  <line class="d-line accent" x1="499" y1="28" x2="499" y2="190"/>
+  <text class="d-text" x="499" y="20" text-anchor="middle" font-weight="650">switch</text>
+  <text class="d-muted" x="499" y="208" text-anchor="middle">release · new command · ask the memory</text>
+  <text class="d-title" x="592" y="66" text-anchor="middle">C#3 · drive</text>
+  <text class="d-text" x="592" y="90" text-anchor="middle">controller drives to</text>
+  <text class="d-text" x="592" y="108" text-anchor="middle">the memory's answer</text>
+  <text class="d-muted" x="592" y="134" text-anchor="middle">scripted</text>
+  <text class="d-title" x="825" y="66" text-anchor="middle">C#3 · next task</text>
+  <text class="d-text" x="825" y="90" text-anchor="middle">the VLA acts with the</text>
+  <text class="d-text" x="825" y="108" text-anchor="middle">other task's command</text>
+  <text class="d-muted" x="825" y="134" text-anchor="middle">VLA · ends 90 s after the switch</text>
+  <line class="d-line" x1="10" y1="168" x2="490" y2="168" stroke-dasharray="4 4"/>
+  <text class="d-muted" x="250" y="186" text-anchor="middle">memory writes every 10 steps through C#1 and C#2</text>
+  <rect class="d-band script" x="640" y="196" width="16" height="12" rx="2"/>
+  <text class="d-muted" x="662" y="206">scripted</text>
+  <rect class="d-band vla" x="730" y="196" width="16" height="12" rx="2"/>
+  <text class="d-muted" x="752" y="206">VLA in control</text>
+</svg>
+</div>
+
+<ul>
+  <li><strong>C#1, passing through.</strong> A scripted controller drives the robot from its benchmark start to a pass point 1.5–2.5 m from the C#3 object, turns it to face the object, holds 2 s, and drives back to the start facing the C#2 object. The VLA is not involved.</li>
+  <li><strong>C#2, old action.</strong> Comet does the loaded task with its official command until it grasps that task's object (plus 1 s) or 45 s pass.</li>
+  <li><strong>C#3, next action.</strong> The robot lets go of what it holds, and the command switches to the other task's official command. The memory is asked where that task's object is, the controller drives there, and Comet takes over. The episode ends 90 s after the switch.</li>
+</ul>
+<p><strong>No habit shortcut.</strong> The C#3 object is moved before C#1 to free floor at least 2 m from every place it had in its task's 300 training instances: in its usual room first, then a fallback room, at least 3 m from the C#2 area and out of floor view of it where possible. The pass point must be indoors and reachable by a route at most 2.5× the straight line plus 3 m. Only C#1 shows where the object is.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Chain</th><th>Scene</th><th>C#2</th><th>C#3</th></tr></thead>
+  <tbody>
+    <tr><td>Radio → poster</td><td><code>turning_on_radio</code> plus the poster</td><td>at the radio, living room</td><td>poster moved in the kitchen</td></tr>
+    <tr><td>Poster → radio</td><td><code>hanging_pictures</code> plus the radio</td><td>at the poster, kitchen</td><td>radio moved to the living room (301), corridor (302) or kitchen (303, the fallback)</td></tr>
+  </tbody>
+</table><caption>Both chains are in the lower house, whose tasks load the same four rooms. Each task's scene holds only its own objects, so the C#3 object is added from the other task's scene (same model and size).</caption></div>
+<p><strong>Measures and rules.</strong> Main measure: the C#3 object reached within 60 s of the switch. Pre-set rule: a block helps if it beats no memory by at least 3 of 6 runs; the result counts against memory if no memory does about as well. A <strong>gate</strong> came first: the oracle had to reach the poster (it did, 7.6 s after the switch) while no memory did not (never closer than 4.5 m). Plan <code>p3_main</code>: 2 chains × instances 301–303 × 5 memories = 30 runs, run overnight 19–20 Nov.</p>
+
+<h2 id="history">How the scope evolved</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Date (2026)</th><th>What happened</th><th>Why it mattered</th></tr></thead>
+  <tbody>
+    <tr><td>23 Oct</td><td>POC defined: inference only, about two weeks, one workstation, Docker</td><td>set the budget</td></tr>
+    <tr><td>late Oct – 8 Nov</td><td>Platforms surveyed; BEHAVIOR-1K chosen</td><td>released π0.5 checkpoints for this robot, an official evaluator, and training placements on record</td></tr>
+    <tr><td>9 Nov</td><td>Simplified to one robot, one VLA trained for it, memory as the only variable</td><td>removed embodiment and policy as confounds</td></tr>
+    <tr><td>10 Nov</td><td>Execution started: container, downloads, every command run by hand</td><td>hands-on setup</td></tr>
+    <tr><td>11 Nov</td><td>Isaac Sim 5.1 crashed with driver 595 on Blackwell; moved to Isaac Sim 6.0.1 and BEHAVIOR <code>main</code>; first radio episode (grasped, never switched on)</td><td>platform settled; first sign that manipulation, not finding, limits success</td></tr>
+    <tr><td>12–13 Nov</td><td>PM Console and sim server built; handbook written</td><td>runs became repeatable and scriptable</td></tr>
+    <tr><td>13–15 Nov</td><td>Overnight pipelines: steps 3d, 4, 5, 6, 7 with both policies, then probe B</td><td>the eight-step POC done</td></tr>
+    <tr><td>17 Nov</td><td>Comet language test; one success retracted (object carried over); phase-1 report</td><td>phase 1 closed</td></tr>
+    <tr><td>18 Nov</td><td>Scope reset to four points; point 1 done; training allowed, training script prepared (not run)</td><td>a narrower, task-level question</td></tr>
+    <tr><td>19 Nov</td><td>Point 2 done (A, B, C); point 3 designed, built and gated</td><td>memory test made habit-proof</td></tr>
+    <tr><td>19–20 Nov</td><td>Point 3: 30 runs overnight after a scene-reset fix</td><td>point 3 data complete</td></tr>
+    <tr><td>20 Nov</td><td>Full interim report, with point 4</td><td>snapshot of the whole POC</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="glossary">Glossary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Term</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td>VLA</td><td>vision-language-action model: camera images + text command → robot actions. Keeps no state beyond its current action chunk</td></tr>
+    <tr><td>π0.5</td><td>the VLA family used here (Physical Intelligence, openpi)</td></tr>
+    <tr><td>Comet pt50</td><td>π0.5 checkpoint <code>pi05-b1kpt50-cs32</code> from Team Comet, trained on 50 BEHAVIOR tasks</td></tr>
+    <tr><td>Radio checkpoint</td><td>π0.5 trained only on the radio task; used in phase 1</td></tr>
+    <tr><td>Instance</td><td>one placement of a task's robot and objects: 300 training instances with human demos, public test instances 301–320</td></tr>
+    <tr><td>Partial scene loading</td><td>only the rooms a task needs are loaded, as in the official evaluator</td></tr>
+    <tr><td>Sim server, policy server</td><td>the simulator process (HTTP 8600) and the VLA process (WebSocket 8000)</td></tr>
+    <tr><td>Hand-over</td><td>the step at which the scripted start ends and the VLA takes control</td></tr>
+    <tr><td>Start controller</td><td>the script before hand-over: turns, drives, moves objects, asks the memory</td></tr>
+    <tr><td>V0, V1, V2, V3</td><td>start facing the target; facing away, never seen; seen 2 s then turned away; after a house tour</td></tr>
+    <tr><td>Relocation</td><td>moving the target to free floor at least 2 m from all 300 training placements, so habit cannot find it</td></tr>
+    <tr><td>Habit</td><td>re-finding an object where training usually put it, without remembering it</td></tr>
+    <tr><td>C#1, C#2, C#3</td><td>point 3's parts: pass through and see the object; the old task; the next task that needs C#1</td></tr>
+    <tr><td>Gate</td><td>the oracle run that must succeed before memory types are compared</td></tr>
+    <tr><td>Trace</td><td>the per-run record sampled every 10 steps (<code>trace.jsonl</code>)</td></tr>
+    <tr><td>Claim sheet, evidence pack</td><td>keyframe images backing one claim; the folder of sheets, videos and indexes</td></tr>
+    <tr><td>Ray-cast visibility</td><td>an object counts as seen if a ray from the camera reaches its centre first</td></tr>
+    <tr><td>Traversability map, A*</td><td>the house's free-floor map at 0.1 m; the path search used to drive the robot</td></tr>
+  </tbody>
+</table></div>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>VLA Memory POC</strong> · SanaJayaKrishna · interim results as of 20 Nov 2026 · simulation only.</p>
+    <p>Built on BEHAVIOR-1K, OmniGibson, NVIDIA Isaac Sim, openpi and openpi-comet. Source, plans and scripts: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc">github.com/SanaJayaKrishna/vla-memory-poc</a>.</p>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

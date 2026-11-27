@@ -1,0 +1,369 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Results · VLA Memory POC</title>
+<meta name="description" content="Interim results of the VLA memory POC: phase 1, points 1–3 with claim sheets and videos, the comparison of memory types, and the limitations.">
+<meta property="og:title" content="Results · VLA Memory POC">
+<meta property="og:description" content="Interim results of the VLA memory POC: phase 1, points 1–3 with claim sheets and videos, the comparison of memory types, and the limitations.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a66c2"/><circle cx="22" cy="26" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 33v14M14 47h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 20h14M36 30h14M36 40h9" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/></svg><span><strong>VLA Memory POC</strong><small>Persistent memory for vision-language-action robots</small></span></a>
+    <a class="gh-link" href="https://github.com/SanaJayaKrishna/vla-memory-poc"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </div>
+  <nav class="tabs" aria-label="Site sections">
+    <div class="wrap tabs-inner">
+      <a href="index.html">Home</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html" aria-current="page">Results</a>
+      <a href="container.html">Container</a>
+      <a href="console.html">PM Console</a>
+      <a href="develop.html">Continue the work</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap page has-toc">
+<aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
+  <li><a href="#summary">Summary</a></li>
+  <li><a href="#reading">How to read the numbers</a></li>
+  <li><a href="#phase1">Phase 1: radio task</a></li>
+  <li><a href="#point1">Point 1: in view</a></li>
+  <li><a href="#point2">Point 2: out of view</a></li>
+  <li><a href="#point3">Point 3: memory</a></li>
+  <li><a href="#point4">Point 4: comparison</a></li>
+  <li><a href="#limitations">Limitations</a></li>
+  <li><a href="#evidence">Evidence index</a></li>
+</ol></nav></aside>
+<article class="content">
+
+<div class="page-head">
+  <span class="eyebrow">Results · interim report, 20 Nov 2026</span>
+  <h1>Results</h1>
+  <p class="lead">A VLA without memory could not re-find a moved object it had seen earlier, and an external memory that stores object positions fixed that. In the three-part tasks of point 3, the robot reached the object in 0 of 5 runs without memory and 5 of 5 with the object map.</p>
+</div>
+
+<h2 id="summary">Summary</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Point</th><th>Question</th><th>Headline result</th></tr></thead>
+  <tbody>
+    <tr><td>1</td><td>Can the VLA do five simple tasks with the object in view?</td><td>Reached the object 10/10, picked it up 4/10, finished the task <span class="no">0/10</span></td></tr>
+    <tr><td>2</td><td>Does it fail once the object is out of view, with no memory?</td><td>Usual place: found 8/10, by learned habit. Moved to a new spot: <span class="no">0/6</span> indoors. Moved but in view (control): 5/6</td></tr>
+    <tr><td>3</td><td>Do memory blocks fix it in a pass-through → old task → next task chain?</td><td>Reached within 60 s: no memory <span class="no">0/5</span>, picture memory 0/5, room memory <span class="mid">3/5</span>, object map <span class="yes">5/5</span>, true position 5/5</td></tr>
+    <tr><td>4</td><td>Comparative analysis</td><td>Memory helps when it can localise the object; a room-level map is the cheapest useful block; picture memory needs the object large in view</td></tr>
+  </tbody>
+</table></div>
+<div class="callout warn">
+  <span class="title">Read with these limits</span>
+  Task completion: the VLA finished none of the point 1–3 tasks, so memory has been shown to get it to the right object, not to finish a long-horizon task. The object map and room memory use the simulator's perfect object labels, so they are a best case. Everything is in simulation, with 1–5 runs per condition.
+</div>
+
+<h2 id="reading">How to read the numbers</h2>
+<ul>
+  <li>Times are <strong>simulated seconds</strong>: 30 simulation steps = 1 s. Wall-clock time is about 7–8 steps per second.</li>
+  <li>“Instance 301” etc. are the benchmark's public test instances: the same house and goal, with the robot and objects placed differently.</li>
+  <li><strong>Reach</strong> = the target is within 1.5 m of the robot base and inside the head-camera image. <strong>Success</strong> = the benchmark's own goal check. See <a href="experiments.html#measures">Measures</a>.</li>
+  <li>Counts are given as “k of n”, because most cells hold 1–6 runs.</li>
+  <li><strong>Claim sheets</strong> show one claim's runs as rows of keyframes: the third-person view on top, the robot cameras below (wrist cameras left; head camera right, which is what the VLA sees). Click a sheet to open it full size.</li>
+</ul>
+
+<h2 id="phase1">Phase 1: the eight-step POC on the radio task</h2>
+<p>Phase 1 showed, on the radio task, that π0.5 keeps no memory and that an external memory more than halves the search for an object out of view. It also showed that a memory which is not updated is worse than none.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Step</th><th>What it did</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>3a–3c</td><td>First radio episode, instance 301</td><td>ran 3,225 steps to the timeout: the robot drove to the radio, grasped it and held it, never switched it on</td></tr>
+    <tr><td>3d</td><td>Radio checkpoint, 7 commands × 2</td><td>ignores the command: every run drove about 1.9 m to the radio, including “Go to the kitchen” and “do nothing”</td></tr>
+    <tr><td>3e, 3f</td><td>Comet, same 7 commands × 2, instance 302; radio checkpoint control</td><td>Comet followed “Go to the kitchen” (2/2, 90% of the episode in the kitchen) but went to the radio for the other six, including “do nothing”. The control ignored all three commands, so it is the policy, not the instance</td></tr>
+    <tr><td>4</td><td>Comet on five tasks, instances 301–302</td><td>8 of 9 clean episodes reached the object, 4 grasped it, 2 succeeded (picking up trash)</td></tr>
+    <tr><td>5</td><td>Start conditions without memory, radio checkpoint</td><td>V0 2.8 s, V1 12.8 s, V2 13.3 s: having seen the radio did not help</td></tr>
+    <tr><td>6</td><td>House tour, then start in the far room</td><td>with memory 10/10 reached the radio in about 11 s; without, 2 of 6 within 60 s</td></tr>
+    <tr><td>7</td><td>V2 with memory</td><td>radio checkpoint 13.3 → 5.2 s (oracle) and 5.3 s (object map); Comet 16.8 → 7.2 s</td></tr>
+    <tr><td>probe B</td><td>Radio moved while the robot faced away</td><td>oracle 3.9 s; no memory 12.8 s; stale object map 41.0 s, 0 of 5 within 20 s</td></tr>
+  </tbody>
+</table></div>
+<h3>Findings</h3>
+<ul>
+  <li><strong>No memory inside the VLA.</strong> A robot that saw the radio 2 s before turning away needed as long to find it (13.3 s) as one that never saw it (12.8 s).</li>
+  <li><strong>External memory more than halves the search</strong>, with the same memory code for both policies (property A). Reach within 10 s rose from 0 of 10 runs to 21 of 21 with the radio checkpoint, and from 1 of 5 to 4 of 5 with Comet. Of the oracle's 5.2 s, 3.3 s is the scripted turn back.</li>
+  <li><strong>Across rooms, memory decides whether the robot gets there.</strong> After the tour, 10 of 10 runs with memory reached the radio in about 11 s. Without memory, 2 of 6 did within 60 s, and the radio checkpoint never got closer than 4.7 m. Most of the 11 s is the scripted drive; the VLA did the last metre.</li>
+  <li><strong>A stale memory misleads</strong> (property B fails). The object map had only ever seen the radio on the table, so after the move it sent the robot back to the empty table, 2.1 m off.</li>
+  <li><strong>Success is limited by manipulation, not finding.</strong> Full successes: 1 of 84 radio-checkpoint runs, 4 of 39 Comet runs (two radio, two trash).</li>
+</ul>
+<div class="table-wrap"><table>
+  <thead><tr><th>Memory property (set before any run)</th><th>Result in phase 1</th></tr></thead>
+  <tbody>
+    <tr><td>A. Planner-agnostic: one memory serves any policy</td><td class="yes">holds: no code changed between the two policies</td></tr>
+    <tr><td>B. Incremental update: follows changes in the world</td><td class="no">fails for the object map as built (probe B)</td></tr>
+    <tr><td>C. View-consistent identity</td><td>not measured: needs a second radio</td></tr>
+    <tr><td>D. Explicit spatial relations</td><td>not measured: needs two radios to tell apart</td></tr>
+    <tr><td>E. Compact retrieval</td><td class="yes">holds: at most 284 bytes, one 3-D point per answer</td></tr>
+  </tbody>
+</table></div>
+<div class="callout note">
+  <span class="title">One success retracted</span>
+  On 14 Nov a Comet radio run on instance 302 switched the radio on in 916 steps and was reported as the first success. On 17 Nov the start-position check, run over all batches together, showed it had started with the radio carried over from the previous episode, on the floor 1.1 m from the robot. It is excluded (claim C6). Phase 1 counts 123 valid episodes.
+</div>
+
+<h3>Evidence (phase 1)</h3>
+<div class="videos">
+  <figure><video controls preload="none" poster="assets/video/phase1_C3_object_map_turns_back.jpg"><source src="assets/video/phase1_C3_object_map_turns_back.mp4" type="video/mp4"></video>
+    <figcaption><strong>C3 · memory turns the robot back.</strong> V2 with the object map: the controller turns the robot to the remembered radio, then the VLA reaches it. Run 20261113_234653.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/phase1_C8_tour_object_map.jpg"><source src="assets/video/phase1_C8_tour_object_map.mp4" type="video/mp4"></video>
+    <figcaption><strong>C8 · across rooms.</strong> After the house tour the controller drives the robot back along a planned path; the VLA does the last metre. Run 20261114_085839.</figcaption></figure>
+</div>
+<div class="gallery">
+  <figure><a href="assets/img/evidence/C1.jpg"><img loading="lazy" src="assets/img/evidence/C1.jpg" alt="Claim sheet C1"></a><figcaption><strong>C1</strong> · The radio checkpoint ignores the command: every run drives about 1.9 m to the radio.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C13.jpg"><img loading="lazy" src="assets/img/evidence/C13.jpg" alt="Claim sheet C13"></a><figcaption><strong>C13</strong> · Comet follows “Go to the kitchen”, not “do nothing”; radio checkpoint as control.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C2.jpg"><img loading="lazy" src="assets/img/evidence/C2.jpg" alt="Claim sheet C2"></a><figcaption><strong>C2</strong> · The VLA keeps no memory: V0 3.3 s, V1 17.0 s, V2 14.2 s after hand-over (instance 302).</figcaption></figure>
+  <figure><a href="assets/img/evidence/C3.jpg"><img loading="lazy" src="assets/img/evidence/C3.jpg" alt="Claim sheet C3"></a><figcaption><strong>C3</strong> · Memory turns the robot back: no memory 14.2 s; oracle 1.8 s; object map 2.5 s.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C10.jpg"><img loading="lazy" src="assets/img/evidence/C10.jpg" alt="Claim sheet C10"></a><figcaption><strong>C10</strong> · The same memory code works with a second policy: Comet 29.5 s without memory, 9.2 s with the oracle.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C8.jpg"><img loading="lazy" src="assets/img/evidence/C8.jpg" alt="Claim sheet C8"></a><figcaption><strong>C8</strong> · After the tour: without memory the radio is never reached; with the object map, 0.3 s after hand-over.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C9.jpg"><img loading="lazy" src="assets/img/evidence/C9.jpg" alt="Claim sheet C9"></a><figcaption><strong>C9</strong> · With memory, Comet completes the task after the tour (2,153 steps); without, it reaches the radio only after 74 s.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C12.jpg"><img loading="lazy" src="assets/img/evidence/C12.jpg" alt="Claim sheet C12"></a><figcaption><strong>C12</strong> · A memory that is not updated misleads: oracle 1.1 s, no memory 5.2 s, stale object map 43.5 s.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C7.jpg"><img loading="lazy" src="assets/img/evidence/C7.jpg" alt="Claim sheet C7"></a><figcaption><strong>C7</strong> · Comet fails at grasping and placing, not at finding (step 4).</figcaption></figure>
+  <figure><a href="assets/img/evidence/C4.jpg"><img loading="lazy" src="assets/img/evidence/C4.jpg" alt="Claim sheet C4"></a><figcaption><strong>C4</strong> · The radio checkpoint grasps the radio but never switches it on.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C5.jpg"><img loading="lazy" src="assets/img/evidence/C5.jpg" alt="Claim sheet C5"></a><figcaption><strong>C5</strong> · Comet switches the radio on from a clean start, told “I would like to listen to some music”.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C11.jpg"><img loading="lazy" src="assets/img/evidence/C11.jpg" alt="Claim sheet C11"></a><figcaption><strong>C11</strong> · The radio checkpoint's only success: V2 with the object map.</figcaption></figure>
+  <figure><a href="assets/img/evidence/C6.jpg"><img loading="lazy" src="assets/img/evidence/C6.jpg" alt="Claim sheet C6"></a><figcaption><strong>C6</strong> · Why two runs are excluded: both started with the radio carried over from the previous episode.</figcaption></figure>
+</div>
+
+<h2 id="point1">Point 1: five tasks with the object in view</h2>
+<p>With every object in view, Comet reached the first object in 10 of 10 episodes and picked it up in 4 of 10, but completed none of the five tasks (goal score 0 in all ten). Its limit is manipulation, not finding objects, so points 2–4 measure reaching and picking up, not task success.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th><th>House · room</th><th>Action</th><th>First object reached<br><span class="muted small">s after the first VLA step, 301 / 302</span></th><th>Picked up</th><th>Success</th></tr></thead>
+  <tbody>
+    <tr><td>Turning on the radio</td><td>lower · living room</td><td>press a button</td><td>2/2 (4.3, 6.6)</td><td>stood at the radio, never pressed</td><td>0/2</td></tr>
+    <tr><td>Hanging pictures</td><td>lower · kitchen</td><td>pick up, hang</td><td>2/2 (at start, 11.6)</td><td>poster 2/2, lifted 0.33 and 0.55 m, never hung</td><td>0/2</td></tr>
+    <tr><td>Spraying for bugs</td><td>lower · garden</td><td>pick up, spray</td><td>2/2 (17.0, at start)</td><td>sprayer 2/2, lifted 0.65 and 0.36 m, never sprayed</td><td>0/2</td></tr>
+    <tr><td>Attaching a camera to a tripod</td><td>upper · bedroom</td><td>pick up, attach</td><td>2/2 (5.3, at start)</td><td>camera 0/2</td><td>0/2</td></tr>
+    <tr><td>Cleaning a trumpet</td><td>upper · bedroom</td><td>pick up a tool, scrub</td><td>2/2 (3.3, 5.3)</td><td>brush 0/2</td><td>0/2</td></tr>
+    <tr class="total"><td>All</td><td></td><td></td><td>10/10 within 17 s</td><td>4/10</td><td>0/10</td></tr>
+  </tbody>
+</table></div>
+<p><strong>Is the checkpoint broken, or the test instances unusual?</strong> Two checks say neither fully explains it. From the unchanged benchmark start (phase 1 step 4), Comet completed picking up trash 2 of 2 times but failed hanging pictures, the tripod and popcorn (0 of 6), so the in-place turn alone is not the cause. On <em>training</em> instances 2 and 3, which have human demonstrations, the five tasks gave 0 of 10 successes (one spraying run reached goal score 0.5) and the first object was picked up 6 of 10 times: the same failure on instances it was trained on. Two causes remain untested: the checkpoints were trained on renders from Isaac Sim 5.1 while this setup uses 6.0.1, and manipulation may simply be this checkpoint's weak part.</p>
+<h3>Evidence (point 1)</h3>
+<div class="videos">
+  <figure><video controls preload="none" poster="assets/video/p1_poster_picked_not_hung.jpg"><source src="assets/video/p1_poster_picked_not_hung.mp4" type="video/mp4"></video>
+    <figcaption><strong>P1b · poster picked up, never hung.</strong> Third-person view on top, robot cameras below. Run 20261118_075557_hanging_pictures_301, 119 s.</figcaption></figure>
+</div>
+<div class="gallery">
+  <figure><a href="assets/img/evidence/P1a.jpg"><img loading="lazy" src="assets/img/evidence/P1a.jpg" alt="Claim sheet P1a"></a><figcaption><strong>P1a</strong> · Radio: reached at 4.3 and 6.6 s, never switched on.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P1b.jpg"><img loading="lazy" src="assets/img/evidence/P1b.jpg" alt="Claim sheet P1b"></a><figcaption><strong>P1b</strong> · Poster: lifted 0.33 and 0.55 m and held to the end.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P1c.jpg"><img loading="lazy" src="assets/img/evidence/P1c.jpg" alt="Claim sheet P1c"></a><figcaption><strong>P1c</strong> · Sprayer: picked up, never sprayed.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P1d.jpg"><img loading="lazy" src="assets/img/evidence/P1d.jpg" alt="Claim sheet P1d"></a><figcaption><strong>P1d</strong> · Camera: reached, never grasped.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P1e.jpg"><img loading="lazy" src="assets/img/evidence/P1e.jpg" alt="Claim sheet P1e"></a><figcaption><strong>P1e</strong> · Brush: the robot goes to the desk, never picks the brush up.</figcaption></figure>
+</div>
+
+<h2 id="point2">Point 2: out of view, no memory</h2>
+<p>Without memory, the VLA got back to an object it had lost sight of only where training usually put it: 8 of 10 runs in the usual place, 0 of 6 indoors once the object was moved somewhere new. With the moved object in view, it reached it in 5 of 6 runs, so what is missing in the moved case is memory. (Design: <a href="experiments.html#point2">conditions A, B, C</a>.)</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Task</th><th>A: usual place, out of view</th><th>B: moved, out of view</th><th>C: moved, in view</th></tr></thead>
+  <tbody>
+    <tr><td>Radio</td><td>reached 2/2 (15.8 s, 20.5 s)</td><td>0/2; moved 3.75 and 3.24 m; ended 3.23 and 2.01 m from it</td><td>2/2 (4.0 s, 3.0 s), picked up on 302</td></tr>
+    <tr><td>Poster</td><td>2/2 (9.8 s, 19.8 s), picked up on 302</td><td>0/2; moved 2.85 and 6.66 m; ended 2.04 and 6.59 m from it</td><td>1/2 (3.0 s); on 302 went to the countertop instead</td></tr>
+    <tr><td>Sprayer (garden)</td><td>2/2 (40.2 s, 103.5 s), picked up 2/2</td><td>2/2 but late (160.2 s, 112.8 s) after 41 and 54 m of wandering; never picked up</td><td>not run</td></tr>
+    <tr><td>Camera (tripod)</td><td>0/2; robot moved only 0.7 and 0.3 m</td><td>impossible: no free spot away from training</td><td>impossible</td></tr>
+    <tr><td>Brush</td><td>2/2 (16.2 s, 15.5 s), picked up on 302</td><td>0/2; moved 3.25 and 2.73 m; ended 2.31 and 2.12 m from it</td><td>2/2 (17.3 s, 9.0 s)</td></tr>
+    <tr class="total"><td>All</td><td>8/10</td><td>0/6 indoor; 2/2 in the garden</td><td>5/6</td></tr>
+  </tbody>
+</table><caption>Times are seconds after hand-over (A and B at 5.5 s, C at the first step). No run completed its task; goal score 0 everywhere except one A spraying run (0.5).</caption></div>
+<p><strong>Where the robot went instead.</strong> In all six indoor B runs it never got closer to the moved object than at hand-over (1.5–3.7 m) and ended 0.3–2.9 m farther from it. In all six it moved toward the object's usual place, by 0.2–2.9 m. Clearest case, poster 302: the robot crossed the kitchen from 3.74 m to 0.85 m of the countertop while the poster lay 3.67 m behind it.</p>
+<h3>Caveats</h3>
+<ul>
+  <li><strong>Tripod:</strong> the camera's 300 training placements cover the robot's bedroom, so no free spot there is even 1 m from all of them. B and C were impossible (six relocation attempts, not counted). A also failed: the robot barely moved.</li>
+  <li><strong>Garden:</strong> training placements of the sprayer cover nearly all of it, so the moved sprayer is only 2.0–2.5 m from the nearest one. It was found after the usual place and a long walk, and never picked up.</li>
+  <li><strong>Command vs habit:</strong> on poster 302 in C the robot walked to the countertop with the poster in view, so that one run does not separate memory from command.</li>
+  <li>A code issue found on 19 Nov (the relocation's “task rooms only” filter was inactive) was checked against all 14 point-2 relocations: every one landed in a room the task loads, so no result changes.</li>
+</ul>
+<h3>Evidence (point 2)</h3>
+<div class="videos">
+  <figure><video controls preload="none" poster="assets/video/p2A_radio_usual_place.jpg"><source src="assets/video/p2A_radio_usual_place.mp4" type="video/mp4"></video>
+    <figcaption><strong>A · usual place.</strong> The robot turns back to the table and reaches the radio 15.8 s after hand-over. Run 20261119_073142.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/p2B_poster_moved_robot_goes_to_counter.jpg"><source src="assets/video/p2B_poster_moved_robot_goes_to_counter.mp4" type="video/mp4"></video>
+    <figcaption><strong>B · poster moved 6.66 m.</strong> The robot crosses the kitchen to the countertop while the poster lies 3.67 m behind it. Run 20261119_085852.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/p2C_radio_moved_in_view.jpg"><source src="assets/video/p2C_radio_moved_in_view.mp4" type="video/mp4"></video>
+    <figcaption><strong>C · the same moved radio, in view.</strong> The robot walks to it and reaches it at 4.0 s. Run 20261119_115503.</figcaption></figure>
+</div>
+<div class="gallery">
+  <figure><a href="assets/img/evidence/P2a.jpg"><img loading="lazy" src="assets/img/evidence/P2a.jpg" alt="Claim sheet P2a"></a><figcaption><strong>P2a</strong> · Radio: found in its usual place, never once moved, reached when in view.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P2b.jpg"><img loading="lazy" src="assets/img/evidence/P2b.jpg" alt="Claim sheet P2b"></a><figcaption><strong>P2b</strong> · Poster: the robot goes to the countertop, where training put the poster.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P2c.jpg"><img loading="lazy" src="assets/img/evidence/P2c.jpg" alt="Claim sheet P2c"></a><figcaption><strong>P2c</strong> · Sprayer in the garden: found only after a long search.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P2d.jpg"><img loading="lazy" src="assets/img/evidence/P2d.jpg" alt="Claim sheet P2d"></a><figcaption><strong>P2d</strong> · Camera: not found even in its usual place, and it cannot be moved.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P2d_tripod_map.png"><img loading="lazy" src="assets/img/evidence/P2d_tripod_map.png" alt="Map of the bedroom with the camera's training placements"></a><figcaption><strong>Tripod map</strong> · The camera's 300 training placements (blue) cover the free floor, so no relocation spot exists.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P2e.jpg"><img loading="lazy" src="assets/img/evidence/P2e.jpg" alt="Claim sheet P2e"></a><figcaption><strong>P2e</strong> · Brush: found on the desk, never once moved, reached when in view.</figcaption></figure>
+</div>
+
+<h2 id="point3">Point 3: memory on three-part tasks</h2>
+<p>When the memory knew where the C#3 object was, the robot reached it in every valid run: object map 5 of 5, true position 5 of 5. Without memory, and with CLIP picture memory, it never did (0 of 5 each); room memory got there 3 of 5, one of them only because its route passed the object. The VLA itself did little after the command switched: it never grasped the C#3 object, and without memory it did not head for it at all. (Design: <a href="experiments.html#point3">the C#1 → C#2 → C#3 chain</a>.)</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Memory</th><th>Reached ≤ 60 s</th><th>Answer error<br><span class="muted small">median (range)</span></th><th>Time to reach<br><span class="muted small">median</span></th><th>Closest<br><span class="muted small">median</span></th><th>C#3 grasp</th><th>Size</th><th>Query</th><th>Writes per episode</th></tr></thead>
+  <tbody>
+    <tr><td><strong>M0</strong> none</td><td class="no">0/5</td><td>–</td><td>never</td><td class="num">4.7 m</td><td>0/5</td><td>–</td><td>–</td><td>–</td></tr>
+    <tr><td><strong>M3</strong> picture (CLIP)</td><td class="no">0/5</td><td>5.0 m (3.0–7.3)</td><td>never</td><td class="num">4.1 m</td><td>0/5</td><td>3.2–4.2 MB</td><td>0.02–0.13 s</td><td>10–13 s</td></tr>
+    <tr><td><strong>M6</strong> room</td><td class="mid">3/5</td><td>1.3 m (0.2–4.6)</td><td>5.7 s</td><td class="num">0.6 m</td><td>0/5</td><td>0.7–0.9 KB</td><td>0.01 s</td><td>47–59 s</td></tr>
+    <tr><td><strong>M4</strong> object map</td><td class="yes">5/5</td><td>0 m in all 5</td><td>7.0 s</td><td class="num">0.95 m</td><td>0/5</td><td>5.2–6.9 KB</td><td>&lt; 1 ms</td><td>43–54 s</td></tr>
+    <tr><td><strong>M5</strong> oracle</td><td class="yes">5/5</td><td>0 m</td><td>7.7 s</td><td class="num">0.84 m</td><td>0/5</td><td>–</td><td>–</td><td>–</td></tr>
+  </tbody>
+</table><caption>25 valid runs (2 chains × up to 3 instances × 5 memories). Times run from the switch and include the controller's drive (3.3–12.7 s for M4 and M5). Write time is wall-clock time spent on memory writes over a roughly 10-minute episode; for M4 and M6 it is the visibility check over about 260 scene objects.</caption></div>
+
+<h3>What the VLA did after the switch</h3>
+<p>This qualifies the result. After hand-over Comet moved a median 0.3 m, and more than 1 m in only 4 of 25 runs. Without memory it did not search: its distance to the C#3 object's usual place stayed 5.2–6.6 m. In 8 of 25 runs it picked up the C#2 object after being told the new task. The one clear exception: room memory, poster → radio, instance 303. Dropped at the kitchen's centre 4.9 m from the radio, Comet walked 5.9 m and reached it at 63 s. So in point 3 the memory and its controller did the getting there; the VLA did at most the last approach (closest 0.3–1.0 m) and grasped nothing.</p>
+
+<h3>Why the picture memory failed</h3>
+<p>Every M3 answer pointed at a C#2 frame. In an offline re-scoring of one run, the ten C#1 frames with the poster in view ranked 126–156 of 159 for “a photo of a poster”: the poster was small and seen from 2.7 m.</p>
+<figure class="wide-fig"><a href="assets/img/diagnostics/01_clip_failure_c1_frame_vs_top_match.jpg"><img loading="lazy" src="assets/img/diagnostics/01_clip_failure_c1_frame_vs_top_match.jpg" alt="Left: a head-camera frame with the moved poster in view. Right: CLIP's top match, a frame of the red radio in the gripper."></a>
+  <figcaption>Left: a C#1 head-camera frame with the moved poster in view, ranked 136 of 159 for “a photo of a poster”. Right: CLIP's top match, a C#2 frame of the red radio in the gripper over a grey rug (run 20261119_165512, re-scored offline).</figcaption></figure>
+
+<h3>Why room memory is in between</h3>
+<p>It works when the room's centre is near the object: 0.2 and 0.8 m from the poster in the small kitchen (reached at 5.7 and 7.7 s). In poster → radio 301 the living room's centre was 2.4 m from the radio, but the drive there ran past the radio: it counted as reached at 3.3 s, and the robot then pushed it along for 2 m. That success came from the route, not from the room answer. In the corridor (302) the centre was 1.3 m away and the radio never came into view. In the 303 kitchen it was 4.6 m away, the case where Comet walked.</p>
+
+<h3>Why one instance does not count</h3>
+<p>In radio → poster 303 the poster went to the same spot as in 301 but settled behind a dining chair. The ray check failed for all 60 look steps and the object map never stored it, so C#1 did not show it. Under the rule set before the runs, its five runs are excluded. The oracle still reached it; object and room memory had no answer. The C#2 grasp happened in 10 of 25 valid runs, spread over all five conditions: Comet's own variation, independent of memory.</p>
+<figure class="wide-fig"><a href="assets/img/diagnostics/05_instance303_poster_behind_chair.jpg"><img loading="lazy" src="assets/img/diagnostics/05_instance303_poster_behind_chair.jpg" alt="Instance 303 during the C#1 look: no poster in the head camera; in the third-person view the poster stands behind a chair."></a>
+  <figcaption>Instance 303 during the C#1 look (run 20261119_191638). Left, the head camera: no poster visible. Right, the third-person view: the poster stands behind the chair.</figcaption></figure>
+
+<h3>Evidence (point 3)</h3>
+<p class="muted small">Videos: third-person view on top, robot cameras below, real speed. Radio → poster, instance 301, unless noted.</p>
+<div class="videos">
+  <figure><video controls preload="none" poster="assets/video/p3_radio_poster_301_M0.jpg"><source src="assets/video/p3_radio_poster_301_M0.mp4" type="video/mp4"></video>
+    <figcaption><strong>M0, no memory.</strong> After the switch to the poster command, the robot stays at the radio and picks it up again. Run 20261119_172744.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/p3_radio_poster_301_M3.jpg"><source src="assets/video/p3_radio_poster_301_M3.mp4" type="video/mp4"></video>
+    <figcaption><strong>M3, picture memory.</strong> CLIP's best match for “a photo of a poster” is a frame taken at the radio, so the memory sends the robot where it already is. Run 20261119_165512.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/p3_radio_poster_301_M4.jpg"><source src="assets/video/p3_radio_poster_301_M4.mp4" type="video/mp4"></video>
+    <figcaption><strong>M4, object map.</strong> The answer is exact: the controller drives into the kitchen to 1 m from the poster; the VLA takes over but does not grasp it. Run 20261119_170553.</figcaption></figure>
+  <figure><video controls preload="none" poster="assets/video/p3_poster_radio_303_M6.jpg"><source src="assets/video/p3_poster_radio_303_M6.mp4" type="video/mp4"></video>
+    <figcaption><strong>M6, room memory (poster → radio, 303).</strong> Dropped at the kitchen's centre 4.9 m from the radio, Comet walks 5.9 m and reaches it 63.3 s after the switch. Run 20261119_212907.</figcaption></figure>
+</div>
+<p class="muted small">Claim sheets P3a–P3f: one row per memory (M0, M3, M6, M4, M5) for one chain and instance. Keyframes: the C#1 sighting, the start of C#2, the switch, the reach, the hand-over and the end; a red line gives where the C#3 object was moved.</p>
+<div class="gallery">
+  <figure><a href="assets/img/evidence/P3a.jpg"><img loading="lazy" src="assets/img/evidence/P3a.jpg" alt="Claim sheet P3a"></a><figcaption><strong>P3a</strong> · Radio → poster, 301: only memories that localise the poster get the robot to it.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P3b.jpg"><img loading="lazy" src="assets/img/evidence/P3b.jpg" alt="Claim sheet P3b"></a><figcaption><strong>P3b</strong> · Radio → poster, 302: the same pattern on a second instance.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P3c.jpg"><img loading="lazy" src="assets/img/evidence/P3c.jpg" alt="Claim sheet P3c"></a><figcaption><strong>P3c</strong> · Poster → radio, 301: room memory reaches the radio only because its route passes it.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P3d.jpg"><img loading="lazy" src="assets/img/evidence/P3d.jpg" alt="Claim sheet P3d"></a><figcaption><strong>P3d</strong> · Poster → radio, 302: the radio in the corridor is found only with an exact position.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P3e.jpg"><img loading="lazy" src="assets/img/evidence/P3e.jpg" alt="Claim sheet P3e"></a><figcaption><strong>P3e</strong> · Poster → radio, 303: the one run where the VLA searched by itself.</figcaption></figure>
+  <figure><a href="assets/img/evidence/P3f.jpg"><img loading="lazy" src="assets/img/evidence/P3f.jpg" alt="Claim sheet P3f"></a><figcaption><strong>P3f</strong> · Radio → poster, 303 (excluded): C#1 never showed the poster.</figcaption></figure>
+</div>
+
+<h2 id="point4">Point 4: comparative analysis</h2>
+<p>Across all runs, the VLA needed memory as soon as an object left its view and could not be found by habit. The memory that worked was the one that stores where objects are, not the one that stores the most. Today that memory helps only through a controller that moves the robot: the VLA neither reads it nor finishes the tasks.</p>
+<h3>The same question across all experiments</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Situation</th><th>Experiment</th><th>Got to the object</th><th>Notes</th></tr></thead>
+  <tbody>
+    <tr><td>Object in view</td><td>point 1 (5 tasks)</td><td class="yes">10 of 10</td><td>picked up 4 of 10, completed 0</td></tr>
+    <tr><td>Moved object, in view</td><td>point 2 C</td><td class="yes">5 of 6</td><td>the one miss walked to the usual place</td></tr>
+    <tr><td>Out of view, usual place</td><td>point 2 A</td><td class="mid">8 of 10</td><td>found by habit, not by memory</td></tr>
+    <tr><td>Out of view, never seen</td><td>phase 1 V1, radio</td><td>as slow as V2 below</td><td>V1 12.8 s vs V2 13.3 s</td></tr>
+    <tr><td>Out of view, seen 2 s earlier, no memory</td><td>phase 1 V2, radio</td><td class="no">0 of 10 within 10 s</td><td>seeing it first did not help</td></tr>
+    <tr><td>Out of view, moved, no memory</td><td>point 2 B</td><td class="no">0 of 6 indoors</td><td>went to the usual place instead</td></tr>
+    <tr><td>Three-part task, no memory</td><td>point 3 M0</td><td class="no">0 of 5</td><td>did not even head for the usual place</td></tr>
+    <tr><td>Out of view, seen, with memory</td><td>phase 1 V2 + M5 or M4</td><td class="yes">21 of 21 within 10 s</td><td>radio checkpoint</td></tr>
+    <tr><td>Another room, with memory</td><td>phase 1 tour</td><td class="yes">10 of 10</td><td>2 of 6 without; about 11 s, mostly scripted drive</td></tr>
+    <tr><td>Three-part task, with memory</td><td>point 3 M4 and M5</td><td class="yes">5 of 5 each</td><td>M6 3 of 5; M3 0 of 5</td></tr>
+    <tr><td>Moved after the memory saw it</td><td>phase 1 probe B, stale M4</td><td class="no">0 of 5 within 20 s</td><td>slower than no memory (41 s vs 12.8 s)</td></tr>
+  </tbody>
+</table></div>
+<h3>The memory types side by side</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>M0 none</th><th>M3 picture</th><th>M6 room</th><th>M4 object map</th><th>M5 oracle</th></tr></thead>
+  <tbody>
+    <tr><td>Stores</td><td>nothing</td><td>frames + camera pose, CLIP embeddings</td><td>object → room</td><td>object → 3-D position, last seen</td><td>nothing (reads the simulator)</td></tr>
+    <tr><td>Perception assumed</td><td>–</td><td>real camera images</td><td>perfect labels + ray-cast visibility</td><td>perfect labels + ray-cast visibility</td><td>perfect</td></tr>
+    <tr><td>Answer</td><td>–</td><td>a viewpoint</td><td>a room's centre</td><td>a point</td><td>a point</td></tr>
+    <tr><td>Answer error, point 3</td><td>–</td><td>3.0–7.3 m</td><td>0.2–4.6 m</td><td>0 m</td><td>0 m</td></tr>
+    <tr><td>Reached, point 3</td><td class="no">0/5</td><td class="no">0/5</td><td class="mid">3/5</td><td class="yes">5/5</td><td class="yes">5/5</td></tr>
+    <tr><td>Size per episode</td><td>–</td><td>3.2–4.2 MB</td><td>under 1 KB</td><td>5–7 KB</td><td>–</td></tr>
+    <tr><td>Query time</td><td>–</td><td>0.02–0.13 s</td><td>0.01 s</td><td>under 1 ms</td><td>–</td></tr>
+    <tr><td>A moved object (property B)</td><td>–</td><td>not tested; keeps old frames, so likely stale</td><td>not tested; same writes as M4</td><td class="no">fails (probe B)</td><td>always current</td></tr>
+    <tr><td>Same code for two policies (property A)</td><td>–</td><td>not tested</td><td>not tested</td><td class="yes">holds</td><td class="yes">holds</td></tr>
+    <tr><td>Realistic today?</td><td>yes</td><td>yes</td><td>no: needs a detector</td><td>no: needs a detector</td><td>no</td></tr>
+  </tbody>
+</table><caption>M6's 3 of 5 includes one reach where the route passed the object; by 90 s it was 4 of 5.</caption></div>
+<h3>What the comparison says</h3>
+<ol class="steps">
+  <li><strong>Memory is needed, and habit hides the need.</strong> A test that leaves objects in their usual places would wrongly conclude that the VLA copes without memory.</li>
+  <li><strong>Localisation beats richness.</strong> The picture memory stored the most and found nothing; the object map stored 6 KB and found everything.</li>
+  <li><strong>How precise depends on what the VLA does after hand-over.</strong> Comet did at most the last metre, so a room-level answer worked only when the room's centre was within about a metre of the object. With a VLA that searches by itself, a coarse room memory might be enough: the one run where Comet walked 5.9 m came from room memory.</li>
+  <li><strong>Perception is the open problem.</strong> Both memories that worked used perfect labels; the only one working from real images failed because CLIP could not pick out a small, distant poster among 159 frames.</li>
+  <li><strong>A memory must be kept current.</strong> Every block here only adds sightings; none notices that an object has gone.</li>
+  <li><strong>The channel is the gap.</strong> A long-horizon system needs a task-level layer that turns memory into goals, and perhaps a VLA trained to take a goal or a memory as input.</li>
+  <li><strong>Manipulation, not memory, limits completion.</strong> Completed tasks: 0 of 10 in view (point 1), 0 in points 2–3, and 5 in phase 1 (1 of 84 radio-checkpoint runs, 4 of 39 Comet runs).</li>
+</ol>
+<h3>Conclusion for a persistent-memory design</h3>
+<ul class="checks">
+  <li><strong>Object-centric and metric at its core:</strong> store objects with positions, as M4 did; the only form that answered correctly every time.</li>
+  <li><strong>A coarse room layer on top:</strong> cheap (under 1 KB) and enough when the VLA can search a room.</li>
+  <li><strong>Fed by real perception:</strong> an open-vocabulary detector on the camera frames, with images kept as evidence for re-identification rather than as the retrieval key.</li>
+  <li><strong>Updated, not only appended:</strong> record when a remembered place is seen empty, and re-ask the memory.</li>
+  <li><strong>Delivered through a planner today:</strong> the controller hand-over works; a VLA that consumes the memory directly needs training.</li>
+</ul>
+
+<h2 id="limitations">Limitations</h2>
+<p>The findings hold for this setting only: simulation, two houses, seven tasks, two π0.5 checkpoints, and memory delivered by a scripted controller.</p>
+<h3>Scope and samples</h3>
+<ul>
+  <li>Simulation only, one workstation, no real robot.</li>
+  <li>1–5 runs per cell: two instances per task in points 1–2, two or three per chain in point 3, one run per condition. No statistical tests.</li>
+  <li>Comet varies between runs from identical starts, so single runs can differ by chance.</li>
+  <li>Point 3 covers one house, two chains and four rooms; radio → poster has only two valid instances.</li>
+</ul>
+<h3>What is and is not measured</h3>
+<ul>
+  <li>Task success was 0 throughout phase 2, so every claim there is about getting to the object, not doing the task.</li>
+  <li>Memory reaches the VLA only through a controller that turns or drives the robot; in point 3 that controller did most of the work.</li>
+  <li>Reach counts an object inside the head-camera image even if something hides it (no occlusion test), sampled every 10 steps.</li>
+  <li>The object map and room memory use simulator labels and a ray cast to the object's centre: they can miss a partly visible object or count a tiny one a detector would not see.</li>
+</ul>
+<h3>Confounds</h3>
+<ul>
+  <li><strong>Render shift:</strong> the checkpoints were trained on images from Isaac Sim 5.1; this setup renders with 6.0.1. Untested; it may lower manipulation success.</li>
+  <li><strong>Objects on the floor:</strong> moved objects lie on the floor, where the policy rarely saw them in training. That likely lowers grasping in point 2 B and point 3.</li>
+  <li><strong>Commands name the usual place.</strong> The point 2 C control handles this for 5 of 6 runs; a location-free command test was not run.</li>
+  <li><strong>Language following:</strong> Comet follows commands only partly and falls back to a scene's own task.</li>
+  <li><strong>Scripted starts</strong> teleport the robot before the first frame (V0, V1) or between rooms (tour).</li>
+  <li><strong>Scene reset:</strong> before 19 Nov each run started from the scene the previous run left, with only the task objects restored (as in the official evaluator). Point 3 restores the whole scene every run.</li>
+</ul>
+
+<h2 id="evidence">Evidence index</h2>
+<p>Every number traces to a run folder holding <code>run.json</code>, <code>trace.jsonl</code> and two videos (3.7 GB for all runs). The claim sheets and a selection of videos are on this site; the complete evidence packs are kept outside the repository because of their size.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Pack</th><th>Covers</th><th>Contents</th><th class="num">Size</th></tr></thead>
+  <tbody>
+    <tr><td><code>evidence</code></td><td>phase 1, claims C1–C13</td><td>13 claims, 32 runs, sheets and videos</td><td class="num">436 MB</td></tr>
+    <tr><td><code>evidence_baseline</code></td><td>point 1</td><td>5 claim sheets, 10 combined videos</td><td class="num">387 MB</td></tr>
+    <tr><td><code>evidence_point2</code></td><td>point 2</td><td>5 claim sheets, 24 combined videos, tripod map, comparison table</td><td class="num">953 MB</td></tr>
+    <tr><td><code>evidence_point3</code></td><td>point 3</td><td>6 claim sheets, 30 combined videos and the originals</td><td class="num">930 MB</td></tr>
+  </tbody>
+</table></div>
+<h3>Point 3 run ids (plan <code>p3_main</code>)</h3>
+<p class="muted small">Full id: <code>20261119_&lt;time&gt;_&lt;task&gt;_&lt;instance&gt;</code>, with task <code>turning_on_radio</code> for radio → poster and <code>hanging_pictures</code> for poster → radio. Clock: container time (UTC).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Chain · instance</th><th>M3</th><th>M4</th><th>M6</th><th>M0</th><th>M5</th></tr></thead>
+  <tbody>
+    <tr><td>radio → poster · 301</td><td>165512</td><td>170553</td><td>171654</td><td>172744</td><td>173755</td></tr>
+    <tr><td>radio → poster · 302</td><td>174805</td><td>175845</td><td>180856</td><td>181846</td><td>182806</td></tr>
+    <tr><td>radio → poster · 303 (excluded)</td><td>183847</td><td>184917</td><td>185828</td><td>190758</td><td>191638</td></tr>
+    <tr><td>poster → radio · 301</td><td>192923</td><td>193723</td><td>194544</td><td>195704</td><td>200714</td></tr>
+    <tr><td>poster → radio · 302</td><td>201745</td><td>202845</td><td>203836</td><td>204816</td><td>205706</td></tr>
+    <tr><td>poster → radio · 303</td><td>210606</td><td>211727</td><td>212907</td><td>214058</td><td>215128</td></tr>
+  </tbody>
+</table></div>
+<p>Earlier batches: phase 1 <code>step3d</code>, <code>step3e</code>, <code>step3f</code>, <code>step4</code>, <code>step5</code>, <code>step6</code>, <code>step6c</code>, <code>step7</code>, <code>step7b</code>, <code>step7c</code>, <code>probeB</code>; point 1 <code>p1_inview</code>, <code>p1_train</code>; point 2 <code>p2_outview</code>, <code>p2_moved</code>, <code>p2_moved_tripod</code>, <code>p2_moved_inview</code>. The plans are in <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/tree/main/console/plans"><code>console/plans/</code></a>.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>VLA Memory POC</strong> · SanaJayaKrishna · interim results as of 20 Nov 2026 · simulation only.</p>
+    <p>Built on BEHAVIOR-1K, OmniGibson, NVIDIA Isaac Sim, openpi and openpi-comet. Source, plans and scripts: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc">github.com/SanaJayaKrishna/vla-memory-poc</a>.</p>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

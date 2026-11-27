@@ -1,0 +1,256 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>PM Console · VLA Memory POC</title>
+<meta name="description" content="The PM Console: a Streamlit app that runs the VLA memory POC: scenes, commands, start conditions, memory blocks, benchmark runs, results and terminals.">
+<meta property="og:title" content="PM Console · VLA Memory POC">
+<meta property="og:description" content="The PM Console: a Streamlit app that runs the VLA memory POC: scenes, commands, start conditions, memory blocks, benchmark runs, results and terminals.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a66c2"/><circle cx="22" cy="26" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 33v14M14 47h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 20h14M36 30h14M36 40h9" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/></svg><span><strong>VLA Memory POC</strong><small>Persistent memory for vision-language-action robots</small></span></a>
+    <a class="gh-link" href="https://github.com/SanaJayaKrishna/vla-memory-poc"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </div>
+  <nav class="tabs" aria-label="Site sections">
+    <div class="wrap tabs-inner">
+      <a href="index.html">Home</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="container.html">Container</a>
+      <a href="console.html" aria-current="page">PM Console</a>
+      <a href="develop.html">Continue the work</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap page has-toc">
+<aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
+  <li><a href="#what">What it is</a></li>
+  <li><a href="#architecture">Architecture and ports</a></li>
+  <li><a href="#start">Install and start</a></li>
+  <li><a href="#pages">The five pages</a></li>
+  <li><a href="#api">Sim server API</a></li>
+  <li><a href="#policy">Policy servers</a></li>
+  <li><a href="#batch">Batch runs</a></li>
+  <li><a href="#outputs">Outputs</a></li>
+  <li><a href="#limits">Limits and security</a></li>
+</ol></nav></aside>
+<article class="content">
+
+<div class="page-head">
+  <span class="eyebrow">PM Console</span>
+  <h1>The PM Console</h1>
+  <p class="lead">One Streamlit app is the entry point for the whole POC. It starts and stops the container and servers, loads scenes, sends commands, sets start conditions and memory blocks, runs the official benchmark, and shows every result with its videos.</p>
+</div>
+
+<h2 id="what">What it is</h2>
+<p>The console runs on the GPU workstation (the host) and controls the container through the Docker CLI. Its source is in <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/tree/main/console"><code>console/</code></a>. The heavy programs run inside the container:</p>
+<ul>
+  <li><strong>Sim server</strong> (<code>container/sim_server.py</code>): Isaac Sim with one BEHAVIOR task loaded, controlled over HTTP. Each episode runs through BEHAVIOR's own <code>BatchedEvaluator</code>, so the robot config, reset, timeout and goal check are those of the official evaluation.</li>
+  <li><strong>Policy server</strong>: π0.5 on JAX, serving one action per step over a WebSocket. The POC's prompt-aware servers pass the typed command to the model.</li>
+  <li><strong>CLIP service</strong> (<code>container/clip_server.py</code>): embeds frames and texts for the picture memory.</li>
+  <li><strong>Official evaluator</strong> (<code>python -m omnigibson.eval.eval</code>), run unchanged for benchmark numbers.</li>
+</ul>
+
+<h2 id="architecture">Architecture and ports</h2>
+<div class="diagram" role="img" aria-label="Your browser reaches the PM Console and the web terminals through one SSH tunnel. The console drives the container with docker exec and talks to the sim server over HTTP. The sim server sends observations to the policy server over a WebSocket and asks the CLIP service for embeddings. The official evaluator also talks to the policy server.">
+<svg viewBox="0 0 980 320" xmlns="http://www.w3.org/2000/svg">
+  <defs><marker id="ah3" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" class="d-head"/></marker></defs>
+  <rect class="d-box" x="10" y="110" width="170" height="100" rx="10"/>
+  <text class="d-title" x="95" y="140" text-anchor="middle">Your computer</text>
+  <text class="d-text" x="95" y="164" text-anchor="middle">browser</text>
+  <text class="d-muted" x="95" y="184" text-anchor="middle">localhost:8510, :7681</text>
+
+  <rect class="d-zone" x="230" y="14" width="740" height="296" rx="14"/>
+  <text class="d-muted" x="246" y="36">GPU workstation (host)</text>
+  <rect class="d-box accent" x="250" y="56" width="200" height="72" rx="8"/>
+  <text class="d-text" x="350" y="84" text-anchor="middle" font-weight="650">PM Console</text>
+  <text class="d-muted" x="350" y="106" text-anchor="middle">Streamlit · 127.0.0.1:8510</text>
+  <rect class="d-box" x="250" y="196" width="200" height="72" rx="8"/>
+  <text class="d-text" x="350" y="224" text-anchor="middle" font-weight="650">Web terminals</text>
+  <text class="d-muted" x="350" y="246" text-anchor="middle">ttyd · 127.0.0.1:7681 → tmux</text>
+
+  <rect class="d-zone" x="500" y="48" width="456" height="246" rx="12"/>
+  <text class="d-muted" x="516" y="70">container persistent_memory (host network)</text>
+  <rect class="d-box accent" x="520" y="86" width="196" height="72" rx="8"/>
+  <text class="d-text" x="618" y="114" text-anchor="middle" font-weight="650">Sim server</text>
+  <text class="d-muted" x="618" y="136" text-anchor="middle">HTTP 127.0.0.1:8600</text>
+  <rect class="d-box" x="744" y="86" width="196" height="72" rx="8"/>
+  <text class="d-text" x="842" y="114" text-anchor="middle" font-weight="650">Policy server</text>
+  <text class="d-muted" x="842" y="136" text-anchor="middle">WebSocket :8000</text>
+  <rect class="d-box" x="520" y="206" width="196" height="64" rx="8"/>
+  <text class="d-text" x="618" y="232" text-anchor="middle" font-weight="650">CLIP service</text>
+  <text class="d-muted" x="618" y="252" text-anchor="middle">127.0.0.1:8610</text>
+  <rect class="d-box" x="744" y="206" width="196" height="64" rx="8"/>
+  <text class="d-text" x="842" y="232" text-anchor="middle" font-weight="650">Official evaluator</text>
+  <text class="d-muted" x="842" y="252" text-anchor="middle">Benchmark page</text>
+
+  <line class="d-line accent" x1="182" y1="145" x2="246" y2="100" marker-end="url(#ah3)"/>
+  <line class="d-line accent" x1="182" y1="175" x2="246" y2="226" marker-end="url(#ah3)"/>
+  <text class="d-label" x="95" y="232" text-anchor="middle">one SSH tunnel</text>
+  <line class="d-line" x1="452" y1="104" x2="516" y2="114" marker-end="url(#ah3)"/>
+  <text class="d-label" x="484" y="96" text-anchor="middle">HTTP</text>
+  <line class="d-line" x1="452" y1="232" x2="498" y2="232" marker-end="url(#ah3)"/>
+  <text class="d-label" x="476" y="222" text-anchor="middle">exec</text>
+  <line class="d-line" x1="718" y1="122" x2="740" y2="122" marker-end="url(#ah3)"/>
+  <line class="d-line" x1="618" y1="160" x2="618" y2="202" marker-end="url(#ah3)"/>
+  <text class="d-label" x="626" y="186">M3</text>
+  <line class="d-line" x1="842" y1="204" x2="842" y2="162" marker-end="url(#ah3)"/>
+</svg>
+</div>
+<p>Your computer runs only a browser and an SSH tunnel. Both ports travel over one SSH connection, so nothing on the workstation needs to be open to the network except SSH.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th class="num">Port</th><th>Who listens</th><th>Bound to</th><th>Reached from</th></tr></thead>
+  <tbody>
+    <tr><td class="num">22</td><td>sshd (host)</td><td>all interfaces</td><td>your computer</td></tr>
+    <tr><td class="num">8510</td><td>PM Console (Streamlit)</td><td>127.0.0.1</td><td>your computer, through the tunnel</td></tr>
+    <tr><td class="num">7681</td><td>ttyd (web terminals)</td><td>127.0.0.1</td><td>your computer, through the tunnel</td></tr>
+    <tr><td class="num">8600</td><td>sim server</td><td>127.0.0.1</td><td>PM Console, batch tools</td></tr>
+    <tr><td class="num">8610</td><td>CLIP service</td><td>127.0.0.1</td><td>sim server (picture memory)</td></tr>
+    <tr><td class="num">8000</td><td>policy server (π0.5)</td><td>0.0.0.0</td><td>sim server, evaluator, PM Console (<code>/healthz</code>)</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="start">Install and start</h2>
+<p>On the host, once (the console needs Python 3, tmux and Docker access for its user):</p>
+<pre><code>cd vla-memory-poc/console
+python3 -m venv .venv &amp;&amp; .venv/bin/pip install --upgrade pip &amp;&amp; .venv/bin/pip install -r requirements.txt
+mkdir -p bin &amp;&amp; curl -L -o bin/ttyd https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 &amp;&amp; chmod +x bin/ttyd
+./run.sh start          # also: stop | restart | status</code></pre>
+<p><code>run.sh</code> starts a tmux session <code>pm-console</code> with two windows: the Streamlit app on <code>127.0.0.1:8510</code>, and ttyd on <code>127.0.0.1:7681</code>, which opens <code>tmux new -A -s &lt;name&gt;</code> with the name taken from the URL, so one port serves many terminals. Paths, ports, the container's <code>docker run</code> command and the policy-server catalogue are in <code>console/pm/config.py</code>.</p>
+<p>From your computer:</p>
+<pre><code>ssh -N -L 8510:localhost:8510 -L 7681:localhost:7681 &lt;gpu-host&gt;</code></pre>
+<p>Then open <strong>http://localhost:8510</strong>. In VS Code connected to the host, the Ports tab (Forward a Port 8510 and 7681) does the same. The console does not start at boot: after a reboot run <code>./run.sh start</code> again, then start the policy and sim servers from the System page.</p>
+<p>A typical session: open the tunnel and the console; check the sidebar; on <strong>System</strong>, start a policy server (1–2 min to load) and the sim server with a task (3–5 min); then work on <strong>Live</strong> or run a batch.</p>
+
+<h2 id="pages">The five pages</h2>
+<p>The sidebar always shows the container state, the policy server (<em>ready</em> means it answers on port 8000), the sim server state and the GPU memory in use.</p>
+
+<h3>Live</h3>
+<p>Choose the scene, give the robot a command, set a start condition and memory block, and watch. Scene and command are two different things:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th></th><th>What it is</th><th>What changes it</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Scene</strong> (1 · Scene)</td><td>the BEHAVIOR task loaded in the simulator: house, rooms, objects, robot start pose and goal</td><td><strong>Load this scene</strong> restarts the sim server (3–5 min)</td><td>decides what success and q-score measure</td></tr>
+    <tr><td><strong>Command</strong> (2 · Command)</td><td>the text sent to π0.5 with every observation</td><td>typing, or a preset (a preset only fills the text box)</td><td>decides what the robot is told; never changes the scene or the goal</td></tr>
+  </tbody>
+</table></div>
+<ul>
+  <li><strong>The view</strong>, refreshed every 0.7 s: state (<code>loading</code> → <code>idle</code> → <code>queued</code> → <code>running</code> → <code>stopping</code>), step and sim time, the current command, a third-person camera, and the three robot cameras exactly as π0.5 sees them (224×224).</li>
+  <li><strong>Scene</strong>: all 100 tasks of the 2026 challenge with the start of their official command; a <code>public_test</code> instance index (0–19, index 0 = instance 301); and an option to load the whole house instead of only the task's rooms.</li>
+  <li><strong>Command</strong>: presets are the loaded scene's official command, the POC's test commands, and Custom. <strong>▶ Run</strong> starts an episode; <strong>Change command</strong> sends new text during a run (the policy drops its planned actions and replans); <strong>■ Stop</strong> ends it as a failure, still writing its record and videos.</li>
+  <li><strong>Last run</strong>: success, q-score and steps, and both videos (third-person and robot cameras) in tabs, playable right there.</li>
+  <li><strong>Third-person camera</strong>: <em>follow</em> (default 0.7 m behind, 2.1 m up) or <em>overhead</em>. A grey picture means the camera is inside a lamp, wall or ceiling; lower it or move it closer.</li>
+</ul>
+
+<h3>System</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Section</th><th>What you can do</th></tr></thead>
+  <tbody>
+    <tr><td>Container</td><td>see its state; Create (if missing), Start, Stop. Stopping the container stops every server inside it</td></tr>
+    <tr><td>GPU</td><td>name, driver, memory used, utilisation</td></tr>
+    <tr><td>Policy server</td><td>state (stopped / loading / ready), whether it is prompt-aware, its command line; choose a checkpoint (<code>pi05_radio</code> or <code>comet_pt50</code>), then Start or Stop</td></tr>
+    <tr><td>Sim server</td><td>state, loaded scene and instance; start with a scene, instance and whole-house option; stop</td></tr>
+    <tr><td>Logs</td><td>the last lines of <code>sim_server.log</code>, <code>policy_server.log</code> or the latest benchmark <code>eval.log</code></td></tr>
+    <tr><td>Command log</td><td>every command the console ran in this browser session, with exit code and output: exactly what each button did</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Benchmark</h3>
+<p>Runs BEHAVIOR's official evaluator unchanged, in the background. Stop the sim server first (only one Isaac Sim at a time on the GPU) and make sure a policy server is ready. Choose the task (it shows the official command and the timeout, 1.5 × the mean human-demo length), the <code>public_test</code> instances (each runs in its own parallel environment), rollouts per instance, videos and a label. Results go to <code>outputs/console/bench/&lt;timestamp&gt;_&lt;task&gt;/</code>.</p>
+
+<h3>Results</h3>
+<p>Every result under <code>/workspace/outputs</code> in one place, from three sources: <code>console</code> (Live and batch runs), <code>bench</code> (Benchmark runs) and <code>manual</code>. Columns say what a number means: <code>scene</code> (success always measures its goal), <code>matches_goal</code> (did the policy get the scene's own command), <code>goal</code>, <code>policy</code> and <code>trained_on_scene</code>. A summary groups success rate, q-score and steps by scene × command used × policy. Select a run to see its record, its videos and its JSON.</p>
+
+<h3>Terminals</h3>
+<p>Browser terminals on the host; each tab is a tmux session. Open an existing session or a new one by name. <strong>Close tab</strong> hides it and the session keeps running; <strong>Kill session</strong> ends it. Sessions survive closing the browser, not a reboot. <code>docker exec -it persistent_memory bash</code> enters the container.</p>
+
+<h2 id="api">Sim server API</h2>
+<p>The sim server starts its HTTP thread first (so the console can show <code>loading</code>), builds the same configuration as <code>omnigibson.eval.eval</code>, loads Isaac Sim, the house, the robot and the task, and then waits for commands. Isaac Sim is driven only from the main thread, which takes commands from a queue.</p>
+<pre><code>python -u sim_server.py --task-name turning_on_radio --instance-index 0 \
+       --policy-port 8000 --policy-label "&lt;text&gt;"   [--mode public_test] [--max-steps N]
+       [--http-port 8600] [--viewer-size 960x540] [--full-scene] [--output-root /workspace/outputs/console/runs]</code></pre>
+<div class="table-wrap"><table>
+  <thead><tr><th>Method and path</th><th>Body</th><th>Effect</th></tr></thead>
+  <tbody>
+    <tr><td><code>GET /status</code></td><td>–</td><td>state, message, command and its log, step, max steps, run id, last run, last error, task, instance, policy, camera</td></tr>
+    <tr><td><code>GET /frame/&lt;name&gt;.jpg</code></td><td>–</td><td>latest JPEG; <code>name</code> = <code>follow</code>, <code>head</code>, <code>left_wrist</code>, <code>right_wrist</code></td></tr>
+    <tr><td><code>POST /run</code></td><td><code>{"prompt", "label", "video", "policy_server", "instance_index"?, "start"?}</code></td><td>start an episode (409 if not idle, 400 if the prompt is empty). <code>instance_index</code> runs another instance without reloading the scene; <code>start</code> sets the start condition and memory block</td></tr>
+    <tr><td><code>POST /prompt</code></td><td><code>{"prompt"}</code></td><td>change the command now</td></tr>
+    <tr><td><code>POST /stop</code></td><td>–</td><td>end the running episode</td></tr>
+    <tr><td><code>POST /camera</code></td><td><code>{"mode", "distance", "height"}</code></td><td>move the third-person camera</td></tr>
+    <tr><td><code>POST /preview</code></td><td>–</td><td>reload the instance and refresh the view</td></tr>
+    <tr><td><code>POST /shutdown</code></td><td>–</td><td>close the simulator</td></tr>
+  </tbody>
+</table></div>
+<p>For example, a run with the V2 start and the object map (memory block names as on the <a href="experiments.html#memory">Experiments</a> page):</p>
+<pre><code>{"prompt": "Turn on the radio receiver that's on the table in the living room.",
+ "label": "step7 · V2_M4_i0 · r1",
+ "instance_index": 0,
+ "start": {"mode": "look_away", "target": "radio_receiver.n.01_1", "look_steps": 60, "memory": "M4"}}</code></pre>
+
+<h2 id="policy">Policy servers</h2>
+<p><strong>Wire protocol (port 8000).</strong> <code>GET /healthz</code> returns 200 when the server is up. WebSocket messages are msgpack with numpy arrays. On connect the server sends its metadata; the client sends <code>{"reset": true}</code> at each episode start, then one observation per step; the server replies <code>{"action": array(23), "server_timing": …}</code>. The console's live policy adds <code>"prompt": "&lt;text&gt;"</code> to every observation; only the prompt-aware servers read it.</p>
+<p><strong>Prompt-aware radio server</strong> (<code>container/serve_b1k_prompt.py</code>) is openpi's <code>serve_b1k.py</code> with one change: if the prompt differs from the current one, it sets it and drops the planned action chunk. A request without a prompt uses the task prompt, so the official evaluator behaves exactly as with the stock server. The console starts it with:</p>
+<pre><code>cd /workspace/code/openpi &amp;&amp; source /root/.local/bin/env &amp;&amp; source /workspace/poc.env &amp;&amp; \
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.35 uv run python /workspace/code/poc/console/serve_b1k_prompt.py \
+  --robot poc/R1Pro --task b1k/turning_on_radio --repo-id $REPO_ID_RADIO \
+  --policy.config pi05_b1k --policy.dir $CKPT_RADIO --control_mode receding_horizon --action_horizon 16 --port 8000</code></pre>
+<p><code>XLA_PYTHON_CLIENT_MEM_FRACTION=0.35</code> caps JAX at about 34 GB; the official 0.85 would leave Isaac Sim almost nothing on a single GPU.</p>
+<p><strong>Comet server</strong> (<code>container/serve_comet_prompt.py</code>) serves <code>pi05-b1kpt50-cs32</code> from the openpi-comet venv with the same prompt override. Comet's own server cannot run against BEHAVIOR <code>main</code>: it imports a module that <code>main</code> renamed, and its venv has no OmniGibson. A stand-in module supplies the proprioception indices, and the openpi BEHAVIOR fork's WebSocket server replaces Comet's. <code>container/test_policy_client.py --port N</code> sends fake observations to any policy server.</p>
+
+<h2 id="batch">Batch runs</h2>
+<p>Every experiment on this site ran as a <strong>plan</strong>: a JSON list of scenes and runs, executed one after another through the sim server by tools on the host. See <a href="develop.html#plans">Write a plan</a> for the format.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Tool</th><th>Use</th></tr></thead>
+  <tbody>
+    <tr><td><code>tools/batch.py plans/&lt;name&gt;.json [--dry-run]</code></td><td>runs a plan's episodes, loading each scene in turn; resumes (finished labels are skipped); log <code>logs/batch_&lt;name&gt;.log</code>; run labels <code>&lt;name&gt; · &lt;key&gt; · r&lt;k&gt;</code></td></tr>
+    <tr><td><code>tools/ctl.py reload-sim &lt;task&gt;</code> · <code>switch-policy &lt;key&gt;</code> · <code>check-start &lt;prefix&gt;</code></td><td>restart the sim server (loads new container code), swap the policy server, verify that a run's start script ran</td></tr>
+    <tr><td><code>tools/analyze.py &lt;prefix&gt; [--T 60] [--csv f]</code></td><td>per-run and per-condition table: success, q, reach within T s after hand-over, distances, grasp, lift, path, turn, end room, memory error</td></tr>
+    <tr><td><code>tools/p2_compare.py</code>, <code>tools/p3_compare.py</code></td><td>the point 2 and point 3 comparison tables</td></tr>
+    <tr><td><code>tools/pipeline*.sh</code></td><td>chains of batches run unattended in a tmux session</td></tr>
+    <tr><td><code>tools/clip_start.sh</code></td><td>starts the CLIP service inside the container</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="outputs">Outputs</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Path under <code>/workspace/outputs</code></th><th>Written by</th><th>Contents</th></tr></thead>
+  <tbody>
+    <tr><td><code>console/runs/&lt;run_id&gt;/run.json</code></td><td>sim server</td><td>the request, task, instance, policy server, command and its log, start and end, state, the start controller's events, the memory's answer and statistics, the evaluator's result</td></tr>
+    <tr><td><code>console/runs/&lt;run_id&gt;/trace.jsonl</code></td><td>tracer</td><td>every 10 steps: robot pose and room, what each hand holds, every task object's position, distance and visibility</td></tr>
+    <tr><td><code>console/runs/&lt;run_id&gt;/json/</code></td><td>evaluator</td><td><code>success</code>, <code>q_score</code>, <code>steps</code>, distances, time, <code>failure_reason</code></td></tr>
+    <tr><td><code>console/runs/&lt;run_id&gt;/videos/</code></td><td>evaluator + sim server</td><td>robot cameras (wrists left, head right, 672×448, 30 fps) and <code>follow.mp4</code> (third-person, 960×540, 15 fps)</td></tr>
+    <tr><td><code>console/bench/&lt;id&gt;/</code></td><td>evaluator</td><td><code>bench.json</code>, <code>eval.log</code>, <code>json/</code>, <code>videos/</code></td></tr>
+    <tr><td><code>console/logs/</code></td><td>servers</td><td><code>sim_server.log</code>, <code>policy_server.log</code>, CLIP log</td></tr>
+    <tr><td><code>evidence*/</code></td><td><code>container/evidence.py</code></td><td>claim sheets, videos and indexes per claim</td></tr>
+  </tbody>
+</table></div>
+<p>Run ids such as <code>20261119_165512_turning_on_radio_301</code> carry the container's clock (UTC).</p>
+
+<h2 id="limits">Limits and security</h2>
+<ul>
+  <li><strong>One Isaac Sim at a time.</strong> The console blocks Benchmark while the sim server runs, and the other way round.</li>
+  <li><strong>Slower than real time:</strong> about 7.8 steps per second against the robot's 30 Hz; the radio timeout takes about 7 minutes.</li>
+  <li><strong>No checker for free-text commands.</strong> Success is the loaded scene's goal; judge other commands from the videos.</li>
+  <li><strong>Live runs are kept apart from benchmark runs</strong> (<code>source</code> = <code>console</code>), because you can change the command or stop them.</li>
+  <li><strong>Security:</strong> the console and terminals listen on 127.0.0.1 only and have no login; SSH is the protection. A terminal is a shell as the host user, who is in the docker group, which is root-equivalent. The policy server binds <code>0.0.0.0:8000</code> on the host network, so anyone on the local network can reach it unless a firewall blocks it.</li>
+  <li><strong>Not built:</strong> a live view through Isaac Sim's WebRTC streaming stayed black in two attempts; the console's third-person camera and recorded videos replace it.</li>
+</ul>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>VLA Memory POC</strong> · SanaJayaKrishna · interim results as of 20 Nov 2026 · simulation only.</p>
+    <p>Built on BEHAVIOR-1K, OmniGibson, NVIDIA Isaac Sim, openpi and openpi-comet. Source, plans and scripts: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc">github.com/SanaJayaKrishna/vla-memory-poc</a>.</p>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

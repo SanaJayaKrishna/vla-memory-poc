@@ -1,0 +1,298 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Container · VLA Memory POC</title>
+<meta name="description" content="Build the Docker environment for the VLA memory POC: Isaac Sim 6.0.1, BEHAVIOR-1K, openpi and openpi-comet, data, checkpoints, and the prebuilt image.">
+<meta property="og:title" content="Container · VLA Memory POC">
+<meta property="og:description" content="Build the Docker environment for the VLA memory POC: Isaac Sim 6.0.1, BEHAVIOR-1K, openpi and openpi-comet, data, checkpoints, and the prebuilt image.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a66c2"/><circle cx="22" cy="26" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 33v14M14 47h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 20h14M36 30h14M36 40h9" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/></svg><span><strong>VLA Memory POC</strong><small>Persistent memory for vision-language-action robots</small></span></a>
+    <a class="gh-link" href="https://github.com/SanaJayaKrishna/vla-memory-poc"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </div>
+  <nav class="tabs" aria-label="Site sections">
+    <div class="wrap tabs-inner">
+      <a href="index.html">Home</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="container.html" aria-current="page">Container</a>
+      <a href="console.html">PM Console</a>
+      <a href="develop.html">Continue the work</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap page has-toc">
+<aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
+  <li><a href="#design">Design</a></li>
+  <li><a href="#requirements">Requirements</a></li>
+  <li><a href="#layout">Folder layout</a></li>
+  <li><a href="#build">Build from scratch</a></li>
+  <li><a href="#verify">Verify</a></li>
+  <li><a href="#image">Prebuilt image</a></li>
+  <li><a href="#daily">Daily use</a></li>
+  <li><a href="#issues">Known issues</a></li>
+  <li><a href="#licenses">Licenses</a></li>
+</ol></nav></aside>
+<article class="content">
+
+<div class="page-head">
+  <span class="eyebrow">Container</span>
+  <h1>Build the environment</h1>
+  <p class="lead">Everything runs in one Docker container on one GPU workstation. The steps below rebuild it from scratch with the exact versions the POC used. They are the commands that were run, in order, with the fixes for the problems hit on the way.</p>
+</div>
+
+<h2 id="design">Design</h2>
+<p>The image holds only the operating-system layer: CUDA 12.8.1 on Ubuntu 22.04, graphics libraries and ffmpeg. Conda, Isaac Sim, BEHAVIOR-1K, the policy servers, data and checkpoints are installed into two <strong>host folders mounted into the container</strong>. So the container can be deleted and recreated without losing anything; this was done once, when the simulator version changed.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Environment</th><th>Where</th><th>Contents</th><th>Runs</th></tr></thead>
+  <tbody>
+    <tr><td><code>behavior6</code> (conda)</td><td><code>/root/miniconda3/envs/behavior6</code></td><td>Python 3.12, Isaac Sim 6.0.1, OmniGibson (editable, from BEHAVIOR-1K <code>main</code> at <code>b544acb</code>), torch 2.11 (CUDA 13), warp-lang 1.12.0, LeRobot 0.6.2, BDDL 3.7.0</td><td>the simulator, the sim server, the official evaluator</td></tr>
+    <tr><td>openpi (uv)</td><td><code>/workspace/code/openpi/.venv</code></td><td>Python 3.11, JAX 0.5.3, torch 2.7.1 + CUDA 12.8; <code>wensi-ai/openpi</code> branch <code>behavior</code> at <code>0cc8e35</code></td><td>the radio checkpoint's server; the CLIP service (the only torch here with Blackwell kernels)</td></tr>
+    <tr><td>openpi-comet (uv)</td><td><code>/workspace/code/openpi-comet/.venv</code></td><td>Team Comet's openpi fork at <code>4bb2aa7</code>, LeRobot 0.3.4, torch 2.7.1 + CUDA 12.6</td><td>the Comet checkpoint's server; the training script</td></tr>
+    <tr><td>console (venv, host)</td><td><code>console/.venv</code></td><td>Python 3.14, Streamlit 1.67, pandas, requests</td><td>the <a href="console.html">PM Console</a></td></tr>
+  </tbody>
+</table></div>
+<p><strong>Rule for the two uv projects:</strong> use only <code>uv sync</code> and <code>uv run</code>. Never <code>uv pip install</code> into them and never <code>uv lock --upgrade</code>: their lock files pin versions that a newer resolve breaks.</p>
+
+<h2 id="requirements">Requirements</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Item</th><th>Needed</th><th>The POC used</th></tr></thead>
+  <tbody>
+    <tr><td>GPU</td><td>NVIDIA RTX GPU with enough memory for Isaac Sim plus a π0.5 server: Comet + simulator take about 48 GB; the radio checkpoint about 34 GB + 13 GB</td><td>RTX PRO 6000 Blackwell Server Edition, 96 GB</td></tr>
+    <tr><td>Driver</td><td>595 branch. NVIDIA validated Isaac Sim 6.0.1 on 595.58.03. Isaac Sim 5.1 crashes with 595 on Blackwell</td><td>595.99.02</td></tr>
+    <tr><td>Host</td><td>Linux, Docker with the NVIDIA Container Toolkit</td><td>Ubuntu 26.04, Docker 29</td></tr>
+    <tr><td>Disk</td><td>about 200 GB free: environments and caches about 65 GB, code with its venvs about 30 GB, BEHAVIOR data 37 GB, checkpoints 29 GB (plus 20 GB of human demos, only for training)</td><td>one 877 GB volume</td></tr>
+    <tr><td>Network</td><td>GitHub, PyPI, pypi.nvidia.com, Google Drive, Hugging Face</td><td>intermittent; Hugging Face downloads were relayed through another PC</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="layout">Folder layout</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Host folder (<code>$PM_ROOT</code> = e.g. <code>~/docker/persistent_memory</code>)</th><th>In the container</th><th>Holds</th></tr></thead>
+  <tbody>
+    <tr><td><code>$PM_ROOT/root_home</code></td><td><code>/root</code></td><td>Miniconda and the <code>behavior6</code> env, uv and its Python, caches</td></tr>
+    <tr><td><code>$PM_ROOT/workspace/code</code></td><td><code>/workspace/code</code></td><td>BEHAVIOR-1K, openpi, openpi-comet, this repository, the POC scripts</td></tr>
+    <tr><td><code>$PM_ROOT/workspace/data</code></td><td><code>/workspace/data</code></td><td><code>behavior/</code> (assets, robot assets, task instances, key), <code>models/</code> (CLIP)</td></tr>
+    <tr><td><code>$PM_ROOT/workspace/checkpoints</code></td><td><code>/workspace/checkpoints</code></td><td><code>pi05_b1k_radio/</code>, <code>openpi_comet/</code></td></tr>
+    <tr><td><code>$PM_ROOT/workspace/outputs</code></td><td><code>/workspace/outputs</code></td><td>every run, log and evidence pack</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="build">Build from scratch</h2>
+<p>Run steps 1–3 on the host and steps 4–11 inside the container. Use two tmux windows inside the container: one for the simulator side (steps 5–6), one for the policy side (steps 7–9), which can run in parallel after step 4.</p>
+
+<h3>1. Get this repository and build the base image (host)</h3>
+<pre><code>export PM_ROOT=$HOME/docker/persistent_memory
+mkdir -p $PM_ROOT/root_home $PM_ROOT/workspace/{code,data/behavior,checkpoints,outputs}
+git clone https://github.com/SanaJayaKrishna/vla-memory-poc.git $PM_ROOT/workspace/code/vla-memory-poc
+cd $PM_ROOT/workspace/code/vla-memory-poc
+docker build -t persistent_memory:base docker/</code></pre>
+<p>The <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/docker/Dockerfile">Dockerfile</a> starts from <code>nvidia/cuda:12.8.1-devel-ubuntu22.04</code>, adds git, build tools, Vulkan/EGL/X11 libraries and ffmpeg, writes the Vulkan and EGL driver manifests that Isaac Sim's RTX renderer needs, and sets <code>OMNIGIBSON_DATA_PATH=/workspace/data/behavior</code>, <code>OMNIGIBSON_HEADLESS=1</code>, <code>HF_HOME</code> and <code>OPENPI_DATA_HOME</code>.</p>
+
+<h3>2. Create the container (host)</h3>
+<pre><code>docker run -d --name persistent_memory --gpus all -e NVIDIA_DRIVER_CAPABILITIES=all \
+  --network host --shm-size=32g --ulimit memlock=-1 --ulimit stack=67108864 \
+  -v $PM_ROOT/root_home:/root -v $PM_ROOT/workspace:/workspace \
+  --restart unless-stopped persistent_memory:base</code></pre>
+<p>Host networking keeps the servers reachable on <code>127.0.0.1</code>; 32 GB of shared memory and the unlimited memlock are what Isaac Sim and JAX expect.</p>
+
+<h3>3. Enter it and check the GPU</h3>
+<pre><code>docker exec -it persistent_memory bash
+# first time only: /root is an empty mounted folder, so give it a normal shell profile
+cp -n /etc/skel/.bashrc /etc/skel/.profile /root/ &amp;&amp; source /root/.bashrc
+nvidia-smi --query-gpu=name,driver_version,memory.total --format=csv
+vulkaninfo --summary 2&gt;/dev/null | grep -E "deviceName|driverVersion"</code></pre>
+
+<h3>4. Miniconda (inside)</h3>
+<pre><code>wget -q https://repo.anaconda.com/miniconda/Miniconda3-latest-Linux-x86_64.sh -O /tmp/miniconda.sh
+bash /tmp/miniconda.sh -b -p /root/miniconda3
+/root/miniconda3/bin/conda init bash &amp;&amp; source ~/.bashrc</code></pre>
+
+<h3>5. BEHAVIOR-1K and the simulator env <code>behavior6</code> (inside, 30–60 min)</h3>
+<pre><code>source /root/miniconda3/etc/profile.d/conda.sh; conda activate base
+mkdir -p /workspace/code/BEHAVIOR-1K &amp;&amp; cd /workspace/code/BEHAVIOR-1K
+git init -q &amp;&amp; git remote add origin https://github.com/StanfordVL/BEHAVIOR-1K.git
+git fetch --depth 1 origin b544acbbb76b461349bcba21f93b870b11da6608
+git checkout -q FETCH_HEAD
+# answer 'y' once to the terms prompt (Conda ToS, NVIDIA Isaac Sim EULA, BEHAVIOR data licence)
+./setup.sh --new-env behavior6 --omnigibson --bddl --joylo --eval --cuda-version 12.8 \
+   2&gt;&amp;1 | tee /workspace/outputs/setup_behavior6.log      # last line: === Installation Complete! ===
+conda activate behavior6
+pip install warp-lang==1.12.0      # main still lists warp only under the [primitives] extra
+python -c "import torch, warp, omnigibson, bddl; print('cuda', torch.cuda.is_available(), '| omnigibson OK')"</code></pre>
+<p>The pinned commit is <code>main</code> after BEHAVIOR merged “Upgrade to IsaacSim 6.0” (#2313). It accepts only Isaac Sim 6.0.1; 6.1 is refused at launch. A <code>torch-cluster</code> build failure during setup is expected and harmless (point-cloud policies only). <code>--primitives</code> is left out on purpose: it compiles cuRobo from source, which nothing here needs.</p>
+
+<h3>6. BEHAVIOR data (inside, about 37 GB)</h3>
+<pre><code>conda activate behavior6 &amp;&amp; cd /workspace/code/BEHAVIOR-1K
+export OMNI_KIT_ACCEPT_EULA=YES    # you accepted the Isaac Sim EULA in step 5
+python -u -c "from omnigibson.utils.asset_utils import download_omnigibson_robot_assets; download_omnigibson_robot_assets()"
+# shows the BEHAVIOR data licence and waits for 'y'
+python -u -c "from omnigibson.utils.asset_utils import download_behavior_1k_assets; download_behavior_1k_assets(accept_license=False)"
+python -u -c "from omnigibson.utils.asset_utils import download_2026_challenge_task_instances; download_2026_challenge_task_instances()"
+ls $OMNIGIBSON_DATA_PATH   # behavior-1k-assets  omnigibson-robot-assets  2026-challenge-task-instances  omnigibson.key
+
+# first Isaac Sim launch: compiles shaders, about 5 min; expect markers 1-5
+python -u /workspace/code/vla-memory-poc/poc/isaac_launch_test.py</code></pre>
+<div class="callout warn">
+  <span class="title">BEHAVIOR data licence</span>
+  The BEHAVIOR data bundle is for non-commercial academic research only. It is encrypted, may only be used inside OmniGibson, and may not be redistributed, so every user downloads and accepts it themselves. If the 31.5 GB download is interrupted during unzipping, delete <code>$OMNIGIBSON_DATA_PATH/behavior-1k-assets</code> before retrying; otherwise the function wrongly reports “already installed”.
+</div>
+
+<h3>7. Policy environments: openpi and openpi-comet (inside, second window)</h3>
+<pre><code>conda deactivate     # keep conda out of the uv environments
+curl -LsSf https://astral.sh/uv/install.sh | sh
+source /root/.local/bin/env
+echo 'export UV_PYTHON_PREFERENCE=only-managed' &gt;&gt; ~/.bashrc &amp;&amp; export UV_PYTHON_PREFERENCE=only-managed
+
+cd /workspace/code
+git clone --recurse-submodules --branch behavior https://github.com/wensi-ai/openpi.git
+cd openpi &amp;&amp; git checkout 0cc8e355f7bac0976db1cc3139b1ff0379feea60 &amp;&amp; git submodule update --init --recursive
+GIT_LFS_SKIP_SMUDGE=1 uv sync
+# the robot-name fix: registers poc/R1Pro (robot_r1 observation keys)
+cp /workspace/code/vla-memory-poc/patches/openpi/poc.py src/openpi/configs/robots/poc.py
+XLA_PYTHON_CLIENT_PREALLOCATE=false uv run python -c "import jax; print('jax', jax.__version__, jax.devices())"
+
+cd /workspace/code
+git clone --recurse-submodules https://github.com/mli0603/openpi-comet.git
+cd openpi-comet &amp;&amp; git checkout 4bb2aa7bb2da32614cac128ebb4b2f96eb66e5b5 &amp;&amp; git submodule update --init --recursive
+GIT_LFS_SKIP_SMUDGE=1 uv sync</code></pre>
+
+<h3>8. Checkpoints (inside, 29 GB)</h3>
+<pre><code>source /root/miniconda3/etc/profile.d/conda.sh; conda activate base
+pip install -q gdown "huggingface_hub[cli]"
+
+# (i) BEHAVIOR's 2026 baseline: pi0.5 fine-tuned on R1Pro for turning_on_radio (Google Drive)
+mkdir -p /workspace/checkpoints/pi05_b1k_radio &amp;&amp; cd /workspace/checkpoints/pi05_b1k_radio
+gdown 1KojwNUz0HVwU3Ww2SVh3NKt-4asuI3y2
+for f in *.zip; do unzip -q "$f" &amp;&amp; rm "$f"; done
+find . -maxdepth 6 \( -name params -o -name norm_stats.json \)   # expect pi05_turn_on_the_radio/params and its norm_stats.json
+
+# (ii) Team Comet: pi0.5 trained on 50 BEHAVIOR-2025 tasks
+hf download sunshk/openpi_comet --include "pi05-b1kpt50-cs32/*" --local-dir /workspace/checkpoints/openpi_comet</code></pre>
+<p>If <code>gdown</code> reports a quota error, wait and retry, or download the file in a browser from the BEHAVIOR baselines page and copy it into <code>$PM_ROOT/workspace/checkpoints/pi05_b1k_radio/</code>.</p>
+
+<h3>9. CLIP weights for the picture memory (inside, 1.7 GB)</h3>
+<pre><code>hf download openai/clip-vit-large-patch14 --include "*.json" "*.txt" "model.safetensors" \
+   --local-dir /workspace/data/models/clip-vit-large-patch14</code></pre>
+
+<h3>10. The POC settings file (inside)</h3>
+<pre><code>cat &gt; /workspace/poc.env &lt;&lt;'EOF'
+export CKPT_RADIO=/workspace/checkpoints/pi05_b1k_radio/pi05_turn_on_the_radio
+export REPO_ID_RADIO=turning_on_radio
+EOF</code></pre>
+
+<h3>11. The console (host)</h3>
+<p>The PM Console runs on the host and copies its container scripts into <code>/workspace/code/poc/console/</code> whenever it starts a server. Install and start it as described on the <a href="console.html#start">PM Console</a> page.</p>
+
+<h2 id="verify">Verify</h2>
+<ul class="checks">
+  <li><code>setup.sh</code> ends with <code>=== Installation Complete! ===</code>.</li>
+  <li>The import check prints <code>cuda True | omnigibson OK</code>.</li>
+  <li>The launch test prints markers 1 to 5. The first launch takes about 5 minutes (284 s here); later launches about 30 s. Marker 6 never prints, because <code>og.shutdown()</code> ends the process.</li>
+  <li><code>jax.devices()</code> lists a CUDA device in the openpi environment.</li>
+  <li>Both checkpoints contain <code>params/</code> and a <code>norm_stats.json</code>.</li>
+  <li>The four data items are in <code>$OMNIGIBSON_DATA_PATH</code>, with R1Pro among the robot assets.</li>
+</ul>
+
+<h2 id="image">Prebuilt image</h2>
+<p>Because the base image is only the OS layer, <code>docker commit</code> of the running container would capture almost nothing: the software lives in the mounted folders. <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/docker/build_image.sh"><code>docker/build_image.sh</code></a> therefore builds a self-contained image from a finished setup. Each step starts a temporary container from the previous step's image with the folders mounted <strong>read-only</strong>, copies one component in, and commits it as one layer of at most about 9 GB, so a dropped upload restarts only one layer. Data, checkpoints, outputs and caches stay out; you mount them at run time.</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Layer</th><th>Contents</th><th class="num">Size</th></tr></thead>
+  <tbody>
+    <tr><td>base</td><td><code>persistent_memory:base</code> (CUDA 12.8.1 devel, Ubuntu 22.04)</td><td class="num">15.3 GB</td></tr>
+    <tr><td>conda_base</td><td>Miniconda without envs and package cache; uv and its Python 3.11</td><td class="num">0.9 GB</td></tr>
+    <tr><td>env_core</td><td><code>behavior6</code> without the Isaac Sim and NVIDIA packages</td><td class="num">6.9 GB</td></tr>
+    <tr><td>env_nvidia</td><td>NVIDIA CUDA pip libraries of <code>behavior6</code></td><td class="num">5.3 GB</td></tr>
+    <tr><td>isaacsim_core</td><td>Isaac Sim 6.0.1 without its extension cache</td><td class="num">2.1 GB</td></tr>
+    <tr><td>isaacsim_ext_a, _b</td><td>Isaac Sim's extension cache, split in two by size</td><td class="num">8.0 + 9.2 GB</td></tr>
+    <tr><td>behavior1k</td><td>BEHAVIOR-1K at <code>b544acb</code>, without Isaac Sim's local cache</td><td class="num">1.2 GB</td></tr>
+    <tr><td>openpi</td><td>openpi with its venv and the <code>poc.py</code> patch</td><td class="num">9.1 GB</td></tr>
+    <tr><td>openpi_comet</td><td>openpi-comet with its venv</td><td class="num">8.0 GB</td></tr>
+    <tr><td>poc</td><td>POC scripts, shell profile, <code>/opt/vla-memory-poc/IMAGE_INFO</code></td><td class="num">0.8 MB</td></tr>
+  </tbody>
+</table></div>
+<p><a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/docker/test_image.sh"><code>docker/test_image.sh</code></a> checks an image before it is pushed. On 27 Nov 2026 all five tests passed:</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Test</th><th>Checks</th><th>Result</th></tr></thead>
+  <tbody>
+    <tr><td>T0</td><td>every copied component matches its source (file count and bytes)</td><td class="yes">pass</td></tr>
+    <tr><td>T1</td><td><code>behavior6</code>: torch sees the GPU; OmniGibson imports from the baked-in code</td><td class="yes">pass: torch 2.11.0+cu130, RTX PRO 6000 Blackwell</td></tr>
+    <tr><td>T2, T3</td><td>openpi and openpi-comet venvs: JAX sees the GPU; openpi imports from its own tree</td><td class="yes">pass: jax 0.5.3, CudaDevice(id=0)</td></tr>
+    <tr><td>T4</td><td>Isaac Sim launches (<code>og.launch()</code>) with the data mounted read-only</td><td class="yes">pass (first launch with shader compile, about 5 min)</td></tr>
+  </tbody>
+</table></div>
+<div class="callout note">
+  <span class="title">Why the full image is not public</span>
+  The image contains NVIDIA Isaac Sim, whose pip packages are distributed under the NVIDIA Omniverse License Agreement. It does not allow redistributing Isaac Sim in a public repository. The full image is therefore kept private. A public image <em>without</em> Isaac Sim, which installs it on first start so that each user accepts NVIDIA's licence, is planned. Until then, build your own with the steps above and, if you want a single image, with <code>docker/build_image.sh</code> on your own machine.
+</div>
+<p>To run an image built this way, mount data, checkpoints and outputs, but never a volume over <code>/workspace</code> itself, which would hide the code baked into the image:</p>
+<pre><code>docker run -d --name vla-memory-poc --gpus all --network host --shm-size=32g \
+  -v &lt;data&gt;:/workspace/data -v &lt;checkpoints&gt;:/workspace/checkpoints -v &lt;outputs&gt;:/workspace/outputs \
+  &lt;your-image&gt;:v1
+docker exec -it vla-memory-poc bash      # then: conda activate behavior6</code></pre>
+
+<h2 id="daily">Daily use</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>After a reboot</th><th>Comes back by itself?</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>Container</td><td class="yes">yes</td><td>nothing (<code>--restart unless-stopped</code>)</td></tr>
+    <tr><td>PM Console + web terminals</td><td class="no">no</td><td><code>console/run.sh start</code> on the host</td></tr>
+    <tr><td>Policy server, sim server</td><td class="no">no</td><td>start them from the console's System page: 1–2 min (policy) and 3–5 min (simulator)</td></tr>
+  </tbody>
+</table></div>
+<pre><code># inside the container: simulator side, then policy side
+source /root/miniconda3/etc/profile.d/conda.sh &amp;&amp; conda activate behavior6
+source /root/.local/bin/env &amp;&amp; cd /workspace/code/openpi &amp;&amp; uv run python ...
+pgrep -af "sim_server|serve_b1k|omnigibson.eval"     # what is running
+curl -s http://127.0.0.1:8600/status                 # sim server state
+curl -s http://127.0.0.1:8000/healthz                # policy server up?</code></pre>
+<p>To recreate the container (for example after a driver change), <code>docker stop persistent_memory; docker rm persistent_memory</code> and run step 2 again: every environment, dataset and checkpoint is still in the folders.</p>
+
+<h2 id="issues">Known issues</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>Isaac Sim segfault in <code>rtx.scenedb.plugin</code> at the first frame</td><td>Isaac Sim 5.1 with driver 595 on Blackwell (a known 595-branch issue)</td><td>use Isaac Sim 6.0.1 with BEHAVIOR <code>main</code> (this setup)</td></tr>
+    <tr><td><code>No module named warp</code> on <code>import omnigibson</code></td><td>warp is only in the <code>[primitives]</code> extra</td><td><code>pip install warp-lang==1.12.0</code> in <code>behavior6</code></td></tr>
+    <tr><td>Release v3.9.3-post2 fails: LeRobot needs Python ≥ 3.12</td><td>an unpinned git branch dependency moved</td><td>pin commits; this setup pins BEHAVIOR <code>main</code> at <code>b544acb</code></td></tr>
+    <tr><td><code>Failed to build 'torch-cluster'</code></td><td>no wheel for torch 2.11; optional</td><td>ignore</td></tr>
+    <tr><td><code>KeyError: 'robot::proprio'</code> in a policy server</td><td>openpi's <code>b1k/R1Pro</code> expects robot name <code>robot</code>; the evaluator sends <code>robot_r1</code></td><td>the <code>poc/R1Pro</code> patch (step 7), start servers with <code>--robot poc/R1Pro</code></td></tr>
+    <tr><td>No “Eval summary” after an official run</td><td><code>og.shutdown()</code> ends the process first</td><td>read <code>Total trials</code> / <code>Success rate</code> or the result JSON</td></tr>
+    <tr><td>CLIP fails with “no kernel image”</td><td>the openpi-comet env's torch (CUDA 12.6) has no Blackwell kernels</td><td>run CLIP in the openpi env (torch with CUDA 12.8, sm_120)</td></tr>
+    <tr><td>First launch takes about 5 min</td><td>Isaac Sim compiles its shaders once</td><td>wait; later launches take about 30 s</td></tr>
+    <tr><td>Driver changed overnight</td><td>unattended upgrades on the host</td><td>consider <code>apt-mark hold</code> on the NVIDIA driver packages</td></tr>
+    <tr><td>Hugging Face or Google Drive unreachable</td><td>restricted network</td><td>download on another machine and copy over; verify checksums</td></tr>
+  </tbody>
+</table></div>
+
+<h2 id="licenses">Licenses</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Component</th><th>Licence</th><th>What it means here</th></tr></thead>
+  <tbody>
+    <tr><td>NVIDIA Isaac Sim (pip packages)</td><td>NVIDIA Omniverse License Agreement</td><td>install it yourself; do not redistribute it</td></tr>
+    <tr><td>BEHAVIOR data bundle</td><td>BEHAVIOR data licence: non-commercial academic research</td><td>download and accept it yourself; encrypted; no redistribution</td></tr>
+    <tr><td>BEHAVIOR-1K / OmniGibson code</td><td>MIT</td><td>the files copied into <code>console/container/og_shim/</code> keep their licence file</td></tr>
+    <tr><td>openpi, openpi-comet</td><td>Apache 2.0</td><td>—</td></tr>
+    <tr><td>CUDA base image</td><td>NVIDIA Deep Learning Container License</td><td>derived containers keep its notice</td></tr>
+    <tr><td>Checkpoints, CLIP</td><td>as published by their authors</td><td>downloaded from their sources, not re-hosted here</td></tr>
+  </tbody>
+</table></div>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>VLA Memory POC</strong> · SanaJayaKrishna · interim results as of 20 Nov 2026 · simulation only.</p>
+    <p>Built on BEHAVIOR-1K, OmniGibson, NVIDIA Isaac Sim, openpi and openpi-comet. Source, plans and scripts: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc">github.com/SanaJayaKrishna/vla-memory-poc</a>.</p>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>

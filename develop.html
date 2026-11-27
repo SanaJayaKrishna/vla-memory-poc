@@ -1,0 +1,267 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Continue the work · VLA Memory POC</title>
+<meta name="description" content="Developer guide for the VLA memory POC: code map, how a run flows, adding a memory block, writing a plan, analysis, training, problems already solved and next steps.">
+<meta property="og:title" content="Continue the work · VLA Memory POC">
+<meta property="og:description" content="Developer guide for the VLA memory POC: code map, how a run flows, adding a memory block, writing a plan, analysis, training, problems already solved and next steps.">
+<link rel="icon" href="assets/img/favicon.svg" type="image/svg+xml">
+<link rel="stylesheet" href="assets/css/style.css">
+</head>
+<body>
+<a class="skip" href="#main">Skip to content</a>
+<header class="site-header">
+  <div class="wrap header-inner">
+    <a class="brand" href="index.html"><svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="14" fill="#0a66c2"/><circle cx="22" cy="26" r="7" fill="none" stroke="#fff" stroke-width="4"/><path d="M22 33v14M14 47h16" stroke="#fff" stroke-width="4" stroke-linecap="round"/><path d="M36 20h14M36 30h14M36 40h9" stroke="#bfe0ff" stroke-width="4" stroke-linecap="round"/></svg><span><strong>VLA Memory POC</strong><small>Persistent memory for vision-language-action robots</small></span></a>
+    <a class="gh-link" href="https://github.com/SanaJayaKrishna/vla-memory-poc"><svg viewBox="0 0 16 16" aria-hidden="true" fill="currentColor"><path d="M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.49-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82.64-.18 1.32-.27 2-.27.68 0 1.36.09 2 .27 1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.013 8.013 0 0016 8c0-4.42-3.58-8-8-8z"/></svg><span>GitHub</span></a>
+  </div>
+  <nav class="tabs" aria-label="Site sections">
+    <div class="wrap tabs-inner">
+      <a href="index.html">Home</a>
+      <a href="experiments.html">Experiments</a>
+      <a href="results.html">Results</a>
+      <a href="container.html">Container</a>
+      <a href="console.html">PM Console</a>
+      <a href="develop.html" aria-current="page">Continue the work</a>
+    </div>
+  </nav>
+</header>
+<main id="main" class="wrap page has-toc">
+<aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
+  <li><a href="#layout">Repository layout</a></li>
+  <li><a href="#code">Code map</a></li>
+  <li><a href="#flow">How a run flows</a></li>
+  <li><a href="#memory">Add a memory block</a></li>
+  <li><a href="#plans">Write a plan</a></li>
+  <li><a href="#analysis">Analyse and build evidence</a></li>
+  <li><a href="#training">Training (prepared)</a></li>
+  <li><a href="#next">Next steps</a></li>
+  <li><a href="#problems">Problems already solved</a></li>
+  <li><a href="#troubleshooting">Troubleshooting</a></li>
+</ol></nav></aside>
+<article class="content">
+
+<div class="page-head">
+  <span class="eyebrow">Continue the work</span>
+  <h1>Developer guide</h1>
+  <p class="lead">Everything needed to pick this up: where the code is, how one run moves through it, how to add a memory block or an experiment, what is prepared but not run, and the problems already solved so you don't solve them twice.</p>
+</div>
+
+<h2 id="layout">Repository layout</h2>
+<pre><code>vla-memory-poc/
+├── index.html, experiments.html, results.html,     this website (GitHub Pages, plain HTML, no build step)
+│   container.html, console.html, develop.html
+├── assets/                    css, js, claim-sheet images, diagnostics, re-encoded videos
+├── console/                   the PM Console (host side) and everything that runs in the container
+│   ├── app.py, run.sh, requirements.txt, README.md
+│   ├── pm/                    config, shell/docker helpers, services, sim-server client, prompts, results
+│   ├── views/                 one file per page: Live, System, Benchmark, Results, Terminals
+│   ├── container/             sim server, live policy + tracer, start controller + memory blocks,
+│   │                          prompt-aware policy servers, CLIP service, evidence builder, training script
+│   ├── tools/                 batch runner, control, analysis, comparison tables, pipelines
+│   ├── plans/                 the 23 experiment plans, from step3d to p3_main
+│   └── docs/HANDBOOK.md       the full operations handbook
+├── docker/                    Dockerfile (OS layer) and the image build / test / push scripts
+├── poc/                       Isaac Sim launch test; the parked WebRTC attempt
+└── patches/openpi/poc.py      the robot-name fix for openpi (poc/R1Pro)</code></pre>
+<p>Not in the repository: the Python environments, BEHAVIOR data, checkpoints, run outputs and the full evidence packs (see <a href="container.html">Container</a> and <a href="results.html#evidence">Evidence index</a>). The hostname in the copied code is the placeholder <code>gpu-host</code>.</p>
+
+<h2 id="code">Code map</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>File</th><th>Role</th></tr></thead>
+  <tbody>
+    <tr><td><code>container/sim_server.py</code></td><td>sim server: builds the evaluator's config, loads the task, HTTP API, extra objects (<code>--extra-json</code>), clean-scene restore before each run</td></tr>
+    <tr><td><code>container/pm_live.py</code></td><td><code>LivePolicy</code> (the evaluator's WebSocket policy plus live frames, the typed command, Stop and the start controller), <code>FollowCamera</code>, <code>Tracer</code></td></tr>
+    <tr><td><code>container/pm_memory.py</code></td><td><code>StartController</code> (start conditions, relocation, chains, rotate/drive controller, A* on the traversability map), <code>HeadCamera</code> (projection and ray-cast visibility), memory blocks M0, M3–M6</td></tr>
+    <tr><td><code>container/serve_b1k_prompt.py</code>, <code>serve_comet_prompt.py</code></td><td>prompt-aware policy servers for the radio checkpoint and Comet</td></tr>
+    <tr><td><code>container/clip_server.py</code></td><td>CLIP service: image and text embeddings over HTTP (127.0.0.1:8610)</td></tr>
+    <tr><td><code>container/placements.json</code></td><td>the 300 training placements of each task object, used to move targets away from habit</td></tr>
+    <tr><td><code>container/evidence.py</code> + <code>evidence*.json</code></td><td>evidence builder: claim sheets, videos and indexes from a spec</td></tr>
+    <tr><td><code>container/train_poc5.py</code>, <code>og_shim/</code></td><td>fine-tuning script and its data-loader shim (prepared, not run)</td></tr>
+    <tr><td><code>container/test_policy_client.py</code>, <code>test_prompt_wrapper.py</code></td><td>send fake observations to a policy server; test the prompt wrapper on the CPU</td></tr>
+    <tr><td><code>pm/config.py</code></td><td>paths, ports, the container's <code>docker run</code> command, the policy catalogue (<code>pi05_radio</code>, <code>comet_pt50</code>)</td></tr>
+    <tr><td><code>pm/services.py</code></td><td>container, GPU, processes, start/stop of servers and benchmark, <code>deploy()</code> (copies <code>container/</code> into <code>/workspace/code/poc/console/</code>)</td></tr>
+    <tr><td><code>pm/prompts.py</code>, <code>pm/results.py</code></td><td>the 100 tasks and official commands; scanning results and working out the command used</td></tr>
+    <tr><td><code>tools/batch.py</code>, <code>ctl.py</code>, <code>analyze.py</code>, <code>p2_compare.py</code>, <code>p3_compare.py</code></td><td>batch runs, control, analysis</td></tr>
+  </tbody>
+</table></div>
+<p>The source of truth for the container scripts is <code>console/container/</code>. The console copies it into the container whenever it starts a server, so after editing a script, restart that server (for the sim server: <code>tools/ctl.py reload-sim &lt;task&gt;</code>).</p>
+
+<h2 id="flow">How a run flows</h2>
+<ol class="steps">
+  <li><code>tools/batch.py</code> (or the Live page) sends <code>POST /run</code> to the sim server with the command, a label, the policy server and an optional <code>start</code> block.</li>
+  <li>The sim server's main loop creates <code>runs/&lt;run_id&gt;/</code>, writes <code>run.json</code> and calls the evaluator's own episode (<code>BatchedEvaluator.run</code>) with the live policy.</li>
+  <li>On every step the evaluator asks the live policy for an action. While the <code>StartController</code> is active, its <code>act(step)</code> returns a scripted action (turn, drive, hold) and the memory block writes what the head camera sees.</li>
+  <li>At hand-over the controller asks the memory where the target is, turns or drives the robot to the answer, then <code>act()</code> returns <code>None</code> and control passes to the VLA.</li>
+  <li>From then on the live policy adds the command to each observation and queries the policy server over the WebSocket; the tracer samples the scene every 10 steps into <code>trace.jsonl</code>.</li>
+  <li>The episode ends at success, timeout or Stop. The evaluator writes its result JSON and robot-camera video; the sim server finalises <code>run.json</code> and the third-person video.</li>
+  <li><code>tools/analyze.py</code> computes the metrics from the trace, counting only what happens after the reference point, so the scripted phase is never credited.</li>
+</ol>
+
+<h2 id="memory">Add a memory block</h2>
+<p>Memory blocks live in <code>container/pm_memory.py</code>. There are two interfaces, one per kind of experiment.</p>
+<h3>Single-target blocks (phase 1 start conditions)</h3>
+<pre><code>class Memory:                      # M0: stores nothing, answers nothing
+    name = "M0"
+    def write(self, step, cam):    # called every few steps with the HeadCamera
+        pass
+    def query(self, target):       # target = a BDDL object name; return [x, y, z] or None
+        return None
+    def stats(self):               # saved into run.json (size, timings, counts)
+        return {}</code></pre>
+<p>Register a new class in <code>make_memory(kind, objects, camera)</code>. <code>HeadCamera</code> gives <code>pose()</code>, <code>in_image(p)</code> and <code>visible(obj)</code> (in the image and the first thing a ray from the camera hits).</p>
+<h3>Category queries (point 3 chains)</h3>
+<p>Chain blocks implement <code>ask(obj, text)</code>, where <code>text</code> is the category (“poster”), and answer with a dict the controller already knows how to drive to:</p>
+<pre><code>{"kind": "point", "xy": [x, y], "z": z}    # driven to 1 m from it, facing it   (M4, M5)
+{"kind": "room",  "room": name, "xy": [x, y]}  # driven to the room's central free spot (M6)
+{"kind": "view",  "xy": [x, y], "yaw": yaw}  # driven to where a picture was taken, same heading (M3)</code></pre>
+<p>Register it in <code>make_chain_memory(kind, scene_objs, camera, room_of, room_point, clip_every)</code>, then use its key in a plan's <code>"memory"</code> field and reload the sim server. Keep the rules the existing blocks follow: write during the whole episode without knowing what will be asked, answer by category, and report size and timings in <code>stats()</code>.</p>
+<div class="callout note">
+  <span class="title">Most useful next block</span>
+  An object map fed by a real open-vocabulary detector and depth instead of simulator labels, run beside the label-based M4. The gap between them is what perception costs, and decides whether the point 3 result survives outside simulation.
+</div>
+
+<h2 id="plans">Write a plan</h2>
+<p>A plan is a JSON file in <code>console/plans/</code>. A run's command defaults to the scene's official command.</p>
+<pre><code>{
+ "name": "step7",
+ "description": "V2 with memory: M5 oracle, M4 object map. Instances 0-4.",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {"scene": "turning_on_radio",
+   "runs": [
+    {"key": "V2_M5_i0", "instance_index": 0,
+     "start": {"mode": "look_away", "target": "radio_receiver.n.01_1", "look_steps": 60, "memory": "M5"}},
+    {"key": "V2_M4_i0", "instance_index": 0,
+     "start": {"mode": "look_away", "target": "radio_receiver.n.01_1", "look_steps": 60, "memory": "M4"}}
+   ]}
+ ]
+}</code></pre>
+<div class="table-wrap"><table>
+  <thead><tr><th>Field</th><th>Meaning</th></tr></thead>
+  <tbody>
+    <tr><td><code>policy</code></td><td>must match the running policy server's key (<code>pi05_radio</code>, <code>comet_pt50</code>); the batch refuses otherwise</td></tr>
+    <tr><td><code>stages[].scene</code></td><td>the BEHAVIOR task to load; the batch loads each scene in turn (3–5 min each)</td></tr>
+    <tr><td><code>stages[].sim_extra</code></td><td>extra objects (for example the other task's object in a chain) and <code>max_steps</code>; the sim server is reloaded with them</td></tr>
+    <tr><td><code>runs[].key</code></td><td>unique in the plan; the run label is <code>&lt;name&gt; · &lt;key&gt; · r&lt;k&gt;</code></td></tr>
+    <tr><td><code>runs[].prompt</code></td><td>the command; default: the scene's official command</td></tr>
+    <tr><td><code>runs[].instance_index</code> / <code>instance_id</code></td><td>a public test instance (0–19) or a training instance by id (0–299, the ones with human demos)</td></tr>
+    <tr><td><code>runs[].start</code></td><td><code>mode</code> (default, face, away, look_away, tour, chain), <code>target</code> (BDDL name), <code>look_steps</code>, <code>memory</code> (M0, M3, M4, M5, M6), and options such as <code>face_with</code>, <code>move_target</code>, <code>relocate</code>, <code>chain</code></td></tr>
+  </tbody>
+</table></div>
+<pre><code>cd console
+.venv/bin/python tools/ctl.py switch-policy comet_pt50          # if the plan needs another policy
+.venv/bin/python tools/batch.py plans/step7.json --dry-run       # list what would run
+.venv/bin/python tools/batch.py plans/step7.json                 # run; resumes, skipping finished runs
+.venv/bin/python tools/analyze.py step7 --T 60                    # per-run and per-condition table</code></pre>
+<p>Within a scene, runs go repeat by repeat, so a stopped batch stays balanced. Ctrl-C stops the current run, then exits. For long chains, put several batch commands in a <code>tools/pipeline*.sh</code> and run it in tmux.</p>
+
+<h2 id="analysis">Analyse and build evidence</h2>
+<ul>
+  <li><strong><code>analyze.py &lt;prefix&gt;…</code></strong> prints success, q-score, reach within T s after hand-over, distances, grasp, lift, path, turn, end room and memory error, per run and per condition.</li>
+  <li><strong>Start-position check.</strong> <code>analyze.py</code> flags a run whose target starts more than 0.15 m from where it starts in other runs of the same instance. Run it over all batches of a policy together (for example <code>analyze.py step3e step4 step7c step6c</code>): per batch it cannot flag an instance with one run. This check retracted one reported success.</li>
+  <li><strong>Evidence packs.</strong> In the container (env <code>behavior6</code>): <code>python /workspace/code/poc/console/evidence.py &lt;spec.json&gt; /workspace/outputs/&lt;pack&gt;</code>. For each claim it copies the runs' videos and draws keyframe sheets (third-person on top, robot cameras below) plus <code>index.md</code> and <code>index.csv</code>.</li>
+</ul>
+
+<h2 id="training">Training (prepared, not run)</h2>
+<p>Training was allowed from 18 Nov to try to get non-zero task success, so that memory could be tested on completing tasks. Everything is ready; nothing has been trained.</p>
+<ul>
+  <li><code>container/train_poc5.py</code>: fine-tunes Comet on the five point-1 tasks with Comet's recipe: from the pt50 weights and norm stats, learning rate 2.5e-6, 15,000 steps of batch 32. <code>--check-data</code> passed (4,044,581 samples).</li>
+  <li>Data: the human demonstrations of those five tasks (about 20 GB) in <code>/workspace/data/behavior/2025-challenge-demos</code>.</li>
+  <li><code>og_shim/</code>: Comet's data loader needs BEHAVIOR v3.7.2 utilities that <code>main</code> removed; the shim provides them (unmodified MIT-licensed BEHAVIOR files plus stubs) for the training process only.</li>
+  <li>It needs more than 70 GB of GPU memory, so stop the simulator, policy and CLIP servers (about 50 GB) first.</li>
+</ul>
+<div class="callout warn">
+  <span class="title">Do this first</span>
+  Replay a human demonstration open-loop in Isaac Sim 6.0.1. The checkpoints were trained on renders from Isaac Sim 5.1. If the demos do not replay in 6.0.1, the simulator change is the cause of the low success and fine-tuning on those demos cannot fix it.
+</div>
+
+<h2 id="next">Next steps</h2>
+<p>The POC has answered “is memory needed, and which kind finds the object”. It has not answered “does memory help the VLA finish long tasks”. None of these steps has been run.</p>
+<ol class="steps">
+  <li><strong>Settle the training question.</strong> Replay check first; then, if it replays, fine-tune with <code>train_poc5.py</code>. Goal: non-zero task success.</li>
+  <li><strong>Real perception for the object map.</strong> An open-vocabulary detector and depth in front of M4, compared with the label-based M4.</li>
+  <li><strong>A picture memory that can find small objects.</strong> Retrieve detector crops instead of whole frames, as a new condition rather than a retuned M3.</li>
+  <li><strong>Moved-after-seen in the chains.</strong> Move the C#3 object again after C#1, and add negative evidence to M4 (drop an entry when its place is seen empty). This tests property B for all three memory types.</li>
+  <li><strong>Hand-over by command instead of driving.</strong> Comet follows “Go to the kitchen”. A planner that turns the memory's answer into such commands would test whether the VLA can use memory without the scripted drive.</li>
+  <li><strong>Firmer numbers.</strong> More instances (up to 320), 2–3 repeats per condition, chains in the upper house.</li>
+  <li><strong>Memory as a VLA input.</strong> Give the VLA a goal image or position as input. This needs training, and it closes the channel gap.</li>
+</ol>
+<p class="muted">Also deferred for time: memories built on a vision-language model (keyframes + VLM, captioned visual RAG), probes for identity and relations (properties C and D), a driven full-house tour, and location-free commands.</p>
+
+<h2 id="problems">Problems already solved</h2>
+<p>The 29 problems below came up during setup and the experiments; none is open. Four changed results or the run plan: the driver crash (simulator version), the carried-over object (one success retracted), the inactive room filter, and the pushed chair (point 3 re-run).</p>
+<div class="table-wrap"><table>
+  <thead><tr><th>Date</th><th>Problem</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>20 Nov</td><td>In instance 303 of radio → poster the moved poster settled behind a dining chair and was never visible in C#1</td><td>excluded by the validity rule set before the runs (5 runs)</td></tr>
+    <tr><td>19 Nov</td><td>The poster's reported “moved” distance read 0 m after the first run, because each relocation measures from the object's last pose</td><td>the analysis uses the distance from the 300 training placements instead</td></tr>
+    <tr><td>19 Nov</td><td>Saving the clean scene as a dictionary returned raw tensors, not JSON</td><td>store the simulator's own JSON string</td></tr>
+    <tr><td>19 Nov</td><td>A chair the robot pushed in one run stayed for the next and covered the poster: the evaluator restores only the task objects</td><td>snapshot the whole scene after loading and restore it before every run; plan <code>p3_chain</code> discarded, re-run as <code>p3_main</code></td></tr>
+    <tr><td>19 Nov</td><td>The CLIP service never started: its own start check matched its command line</td><td>start it with a detached <code>docker exec</code>; <code>tools/clip_start.sh</code></td></tr>
+    <tr><td>19 Nov</td><td>CLIP failed with “no kernel image”: the Comet environment's torch (CUDA 12.6) has no Blackwell kernels</td><td>run CLIP in the openpi environment (torch with CUDA 12.8, sm_120)</td></tr>
+    <tr><td>19 Nov</td><td>Hugging Face unreachable from the workstation; CLIP ViT-B/16 has no safetensors on its main branch</td><td>ViT-L/14 downloaded elsewhere, checksum matched, copied over</td></tr>
+    <tr><td>19 Nov</td><td>OmniGibson's <code>world_to_map</code> flips the point order of a batch, so the relocation's room filter was scrambled: the poster went into the garden and the C#1 route ran 21 m round a closed glass door, where the robot stuck</td><td>index rooms by hand, keep the pass point indoors, reject routes longer than 2.5× straight + 3 m; all 14 point-2 relocations checked and unaffected</td></tr>
+    <tr><td>19 Nov</td><td>Point-2 control sheets said “moved before the look” though C has no look</td><td>fixed the evidence builder's text</td></tr>
+    <tr><td>19 Nov</td><td>The tripod camera could not be moved: its 300 training placements cover the robot's bedroom</td><td>reported as impossible; tripod B and C excluded (6 attempts)</td></tr>
+    <tr><td>18 Nov</td><td>Comet's training loader needs BEHAVIOR v3.7.2 utilities that <code>main</code> removed</td><td>a shim folder of v3.7.2 files and stubs; the data check passed</td></tr>
+    <tr><td>18 Nov</td><td>The workstation reached only some domains; the human demos are on Hugging Face</td><td>relayed through another PC (22 GB); 20 GB verified on arrival</td></tr>
+    <tr><td>17 Nov</td><td>A reported Comet success had started with the radio carried over from the previous episode; a per-batch check cannot flag an instance with one run</td><td>start-position check run across all batches of a policy; the success retracted</td></tr>
+    <tr><td>15 Nov</td><td>Run records showed a stale policy label (the sim server's start-up label)</td><td>record the policy server that answered each run</td></tr>
+    <tr><td>14 Nov</td><td>A tour test planned a path to a point on the table and found none</td><td>plan between the nearest free cells</td></tr>
+    <tr><td>14 Nov</td><td>An object held at the end of an episode followed the hand through the reset (a radio in mid-air)</td><td>release every grasp before each episode; the run was repeated</td></tr>
+    <tr><td>14 Nov</td><td>Comet's server imports a BEHAVIOR module that <code>main</code> renamed; its environment has no OmniGibson</td><td>a stand-in module plus the openpi BEHAVIOR fork's WebSocket server</td></tr>
+    <tr><td>14 Nov</td><td>The first Comet attempt failed at step 0 in 10 episodes (input batch dimension)</td><td>fixed in the Comet server; those 10 not counted</td></tr>
+    <tr><td>13 Nov</td><td>Choosing a command preset looked like changing the task; the scene stayed loaded</td><td>the Live page split into 1 · Scene and 2 · Command</td></tr>
+    <tr><td>12 Nov</td><td>The stock policy server ignores the typed command</td><td>prompt-aware policy servers</td></tr>
+    <tr><td>11 Nov</td><td><code>og.shutdown()</code> ends the process, so the evaluator's summary never prints</td><td>read success from the result files</td></tr>
+    <tr><td>11 Nov</td><td>WebRTC streaming stayed black in two attempts</td><td>parked; the console shows frames and records videos</td></tr>
+    <tr><td>11 Nov</td><td>Partial scene loading is hard-coded in the evaluator</td><td>a full-scene option in the sim server</td></tr>
+    <tr><td>11 Nov</td><td>The openpi robot config reads <code>robot::…</code> keys; the evaluator names the robot <code>robot_r1</code></td><td><code>poc.py</code> registers a renamed copy, <code>poc/R1Pro</code></td></tr>
+    <tr><td>11 Nov</td><td><code>torch-cluster</code> failed to build during setup</td><td>ignored: optional, point clouds only</td></tr>
+    <tr><td>11 Nov</td><td>Isaac Sim 5.1 crashed at the first rendered frame with driver 595 on Blackwell; unattended upgrades had moved the driver overnight</td><td>moved to Isaac Sim 6.0.1 and BEHAVIOR <code>main</code>; driver kept</td></tr>
+    <tr><td>10 Nov</td><td>Internet at first reached only a few domains</td><td>worked later the same day; check DNS first when a download fails</td></tr>
+    <tr><td>early Nov</td><td><code>import omnigibson</code> failed: warp is only in an optional extra</td><td><code>pip install warp-lang==1.12.0</code> (still needed on <code>main</code>)</td></tr>
+    <tr><td>early Nov</td><td>Release v3.9.3-post2 failed to install (its LeRobot branch needs Python 3.12; Isaac Sim 5.1 needs 3.11)</td><td>used v3.9.4, which pins LeRobot; later moved to <code>main</code></td></tr>
+  </tbody>
+</table></div>
+<div class="two-figs">
+  <figure><a href="assets/img/diagnostics/02_lower_house_map_garden_detour.png"><img loading="lazy" src="assets/img/diagnostics/02_lower_house_map_garden_detour.png" alt="Map of the lower house showing the scrambled relocation into the garden"></a>
+    <figcaption>The scrambled room filter: the poster and the pass point were placed in the garden, and the C#1 route ran out through the kitchen's garden door, where the robot stuck. Blue dots: the poster's 300 training placements.</figcaption></figure>
+  <figure><a href="assets/img/diagnostics/04_pushed_chair_third_person_run2_vs_run3.jpg"><img loading="lazy" src="assets/img/diagnostics/04_pushed_chair_third_person_run2_vs_run3.jpg" alt="The same moment in two consecutive runs; a chair pushed in the first covers the poster in the second"></a>
+    <figcaption>The same C#1 moment in two consecutive runs before the scene-reset fix: a chair pushed in the earlier run covers the poster in the later one.</figcaption></figure>
+</div>
+<p><strong>Lessons worth keeping:</strong> pin commits for everything you want to reproduce (git branches drift); check validity across all batches, not per batch; restore the whole scene between runs; and fix the analysis rules before the runs.</p>
+
+<h2 id="troubleshooting">Troubleshooting</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>Browser: “localhost refused to connect”</td><td>wrong port or the tunnel isn't running</td><td>open http://localhost:8510; restart the tunnel; <code>console/run.sh status</code></td></tr>
+    <tr><td>Terminals tab blank</td><td>port 7681 not forwarded, or ttyd is down</td><td>forward 7681 too; <code>run.sh restart</code></td></tr>
+    <tr><td>Robot does the radio routine whatever you type</td><td>(1) stock server, (2) wrong scene loaded, (3) the radio checkpoint knows one task</td><td>(1) switch to the prompt-aware server; (2) Live → 1 · Scene → Load this scene; (3) use Comet</td></tr>
+    <tr><td>“Switching scene…” never finishes</td><td>the old sim server didn't exit</td><td>keep Live open; after 2 min use Force-close, or cancel the scene change</td></tr>
+    <tr><td>Third-person picture grey</td><td>camera inside a lamp, wall or ceiling</td><td>lower the height or shorten the distance, then Apply</td></tr>
+    <tr><td>▶ Run greyed out</td><td>the sim server isn't idle, or the command is empty</td><td>wait or Stop; type a command</td></tr>
+    <tr><td>Benchmark button greyed out</td><td>the sim server is running, or no policy server is ready</td><td>stop the sim server; start a policy server</td></tr>
+    <tr><td>Policy server stays “loading”</td><td>checkpoint loading (1–2 min) or an error</td><td>System → Logs → <code>policy_server.log</code>; check GPU memory</td></tr>
+    <tr><td><code>KeyError: 'robot::proprio'</code></td><td>started with <code>--robot b1k/R1Pro</code></td><td>use <code>--robot poc/R1Pro</code></td></tr>
+    <tr><td>Gymnasium “Casting input x to numpy array” labelled as error</td><td>a warning that Isaac Sim's logger labels as an error</td><td>ignore</td></tr>
+  </tbody>
+</table></div>
+<p>More in the full <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/console/docs/HANDBOOK.md">operations handbook</a> and on the <a href="container.html#issues">Container</a> page.</p>
+
+</article>
+</main>
+<footer class="site-footer">
+  <div class="wrap">
+    <p><strong>VLA Memory POC</strong> · SanaJayaKrishna · interim results as of 20 Nov 2026 · simulation only.</p>
+    <p>Built on BEHAVIOR-1K, OmniGibson, NVIDIA Isaac Sim, openpi and openpi-comet. Source, plans and scripts: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc">github.com/SanaJayaKrishna/vla-memory-poc</a>.</p>
+  </div>
+</footer>
+<script src="assets/js/site.js" defer></script>
+</body>
+</html>
