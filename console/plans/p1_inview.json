@@ -1,0 +1,149 @@
+{
+ "name": "p1_inview",
+ "description": "Baseline report, point 1: five different simple tasks with the objects in view at the start. Comet pt50, official command, benchmark start position turned in place (face) towards the task objects (face_with: their middle when they fit in 70 deg, else the first object). Instances 0 and 1.",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "hanging_pictures",
+   "runs": [
+    {
+     "key": "pictures_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ]
+     }
+    },
+    {
+     "key": "pictures_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "scene": "attach_a_camera_to_a_tripod",
+   "runs": [
+    {
+     "key": "tripod_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ]
+     }
+    },
+    {
+     "key": "tripod_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "scene": "clean_a_trumpet",
+   "runs": [
+    {
+     "key": "trumpet_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ]
+     }
+    },
+    {
+     "key": "trumpet_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "scene": "spraying_for_bugs",
+   "runs": [
+    {
+     "key": "spraying_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "insectifuge__atomizer.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "pot_plant.n.01_1",
+       "pot_plant.n.01_2"
+      ]
+     }
+    },
+    {
+     "key": "spraying_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "insectifuge__atomizer.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "pot_plant.n.01_1",
+       "pot_plant.n.01_2"
+      ]
+     }
+    }
+   ]
+  },
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "radio_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "radio_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    }
+   ]
+  }
+ ]
+}

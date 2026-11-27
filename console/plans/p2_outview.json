@@ -1,0 +1,159 @@
+{
+ "name": "p2_outview",
+ "description": "Baseline report, point 2: the five point-1 tasks with the objects seen, then out of view, and no memory. Comet pt50, official command, benchmark start position, look_away (V2): aim as in point 1 (face_with), hold 60 steps (2 s), turn 180 deg, hand over with memory M0. Instances 0 and 1 (301, 302).",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "clean_a_trumpet",
+   "runs": [
+    {
+     "key": "trumpet_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    },
+    {
+     "key": "trumpet_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    }
+   ]
+  },
+  {
+   "scene": "attach_a_camera_to_a_tripod",
+   "runs": [
+    {
+     "key": "tripod_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    },
+    {
+     "key": "tripod_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    }
+   ]
+  },
+  {
+   "scene": "hanging_pictures",
+   "runs": [
+    {
+     "key": "pictures_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    },
+    {
+     "key": "pictures_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ],
+      "look_steps": 60
+     }
+    }
+   ]
+  },
+  {
+   "scene": "spraying_for_bugs",
+   "runs": [
+    {
+     "key": "spraying_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "insectifuge__atomizer.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "pot_plant.n.01_1",
+       "pot_plant.n.01_2"
+      ],
+      "look_steps": 60
+     }
+    },
+    {
+     "key": "spraying_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "insectifuge__atomizer.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "pot_plant.n.01_1",
+       "pot_plant.n.01_2"
+      ],
+      "look_steps": 60
+     }
+    }
+   ]
+  },
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "radio_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0",
+      "look_steps": 60
+     }
+    },
+    {
+     "key": "radio_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0",
+      "look_steps": 60
+     }
+    }
+   ]
+  }
+ ]
+}

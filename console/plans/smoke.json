@@ -1,0 +1,7 @@
+{
+  "name": "smoke",
+  "description": "One V2 + M5 run to check the start/memory script on the real robot before steps 5 and 7.",
+  "policy": "pi05_radio",
+  "repeats": 1,
+  "stages": [{"scene": "turning_on_radio", "runs": [{"key": "V2_M5_i0", "instance_index": 0, "start": {"mode": "look_away", "target": "radio_receiver.n.01_1", "look_steps": 60, "memory": "M5"}}]}]
+}

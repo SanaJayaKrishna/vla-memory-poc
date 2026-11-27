@@ -1,0 +1,49 @@
+{
+ "name": "p2_moved",
+ "description": "Re-run (as r2) of the two tripod runs of p2_moved (19 Nov): the first try could not move the camera (no clear spot 2 m from training in the bedroom); the relocation now halves the margin to 1 m when no clear 2 m spot exists. Baseline report, point 2 (fair version): as p2_outview, but before the robot looks the target is moved to free floor at least 2 m from every place it had in the 300 training instances (1 m if no such spot exists), about as far from the robot as before, in clear floor view. A learned habit of where the object usually is cannot find it; only what the robot saw in this episode says where it is. Comet pt50, look_away (aim as point 1, look 2 s, turn 180 deg), memory M0, instances 301/302.",
+ "policy": "comet_pt50",
+ "repeats": 2,
+ "stages": [
+  {
+   "scene": "attach_a_camera_to_a_tripod",
+   "runs": [
+    {
+     "key": "tripod_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "look_steps": 60,
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    },
+    {
+     "key": "tripod_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "look_steps": 60,
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,158 @@
+{
+ "name": "p2_moved_inview",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "attach_a_camera_to_a_tripod",
+   "runs": [
+    {
+     "key": "tripod_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    },
+    {
+     "key": "tripod_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "digital_camera.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "camera_tripod.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "scene": "clean_a_trumpet",
+   "runs": [
+    {
+     "key": "trumpet_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    },
+    {
+     "key": "trumpet_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "scrub_brush.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "cornet.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "scene": "hanging_pictures",
+   "runs": [
+    {
+     "key": "pictures_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    },
+    {
+     "key": "pictures_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "face_with": [
+       "wall_nail.n.01_1"
+      ],
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    }
+   ]
+  },
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "radio_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "face",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0",
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    },
+    {
+     "key": "radio_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "face",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0",
+      "relocate": {
+       "min_train_m": 2.0,
+       "min_robot_m": 1.5,
+       "max_robot_m": 4.0
+      }
+     }
+    }
+   ]
+  }
+ ],
+ "description": "Baseline report, point 2 control (19 Nov): the moved object of p2_moved, but in view at hand-over. Same instances, same target, same relocation rule (the spot is the same: it is computed from the same start pose before any turn), start as point 1 (face, hand over at once, no turn away). If the robot goes to the moved object here, its failure in p2_moved is the missing memory, not an object it would not approach. Indoor tasks only (in p2_moved the robot did reach the moved sprayer). Comet pt50, memory M0, instances 301/302."
+}

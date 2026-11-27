@@ -1,0 +1,67 @@
+{
+ "name": "step6c",
+ "description": "Step 6 with Comet: house tour, start in the room farthest from the radio; M0 (no memory) vs M4 (3D object map). Instances 0-2.",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V3_M0_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M4_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V3_M0_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M4_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V3_M0_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M4_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    }
+   ]
+  }
+ ]
+}

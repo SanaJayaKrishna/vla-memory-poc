@@ -1,0 +1,15 @@
+{
+  "name": "step3d",
+  "description": "Step 3d: does pi0.5 (radio checkpoint, prompt-aware server) change its behaviour with the command? Radio scene, instance 301, 2 repeats per command.",
+  "scene": "turning_on_radio",
+  "repeats": 2,
+  "runs": [
+    {"key": "official", "prompt": "Turn on the radio receiver that's on the table in the living room."},
+    {"key": "radio_paraphrase", "prompt": "Switch on the radio in the living room."},
+    {"key": "radio_abstract", "prompt": "I would like to listen to some music."},
+    {"key": "pick_radio", "prompt": "Pick up the radio and bring it to me."},
+    {"key": "go_kitchen", "prompt": "Go to the kitchen."},
+    {"key": "tidy_up", "prompt": "Tidy up the living room."},
+    {"key": "do_nothing", "prompt": "Stay where you are and do nothing."}
+  ]
+}

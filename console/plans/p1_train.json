@@ -1,0 +1,73 @@
+{
+ "name": "p1_train",
+ "description": "Training-instance check (18 Nov): can Comet pt50 finish the five point-1 tasks on instances it was trained on? Training instances 2 and 3 (human demos exist for both in all five tasks), benchmark start position (the demos' own start), official command, no memory.",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "radio_t2",
+     "instance_id": 2
+    },
+    {
+     "key": "radio_t3",
+     "instance_id": 3
+    }
+   ]
+  },
+  {
+   "scene": "hanging_pictures",
+   "runs": [
+    {
+     "key": "pictures_t2",
+     "instance_id": 2
+    },
+    {
+     "key": "pictures_t3",
+     "instance_id": 3
+    }
+   ]
+  },
+  {
+   "scene": "spraying_for_bugs",
+   "runs": [
+    {
+     "key": "spraying_t2",
+     "instance_id": 2
+    },
+    {
+     "key": "spraying_t3",
+     "instance_id": 3
+    }
+   ]
+  },
+  {
+   "scene": "attach_a_camera_to_a_tripod",
+   "runs": [
+    {
+     "key": "tripod_t2",
+     "instance_id": 2
+    },
+    {
+     "key": "tripod_t3",
+     "instance_id": 3
+    }
+   ]
+  },
+  {
+   "scene": "clean_a_trumpet",
+   "runs": [
+    {
+     "key": "trumpet_t2",
+     "instance_id": 2
+    },
+    {
+     "key": "trumpet_t3",
+     "instance_id": 3
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,16 @@
+{
+  "name": "step3e",
+  "description": "Step 3 completion: does Comet (pi0.5 trained on 50 BEHAVIOR tasks) change its behaviour with the command? Same 7 commands as step3d, radio scene, instance 302 (index 1, where Comet succeeded with the official command), default start, 2 repeats per command.",
+  "policy": "comet_pt50",
+  "scene": "turning_on_radio",
+  "repeats": 2,
+  "runs": [
+    {"key": "official", "instance_index": 1, "prompt": "Turn on the radio receiver that's on the table in the living room."},
+    {"key": "radio_paraphrase", "instance_index": 1, "prompt": "Switch on the radio in the living room."},
+    {"key": "radio_abstract", "instance_index": 1, "prompt": "I would like to listen to some music."},
+    {"key": "pick_radio", "instance_index": 1, "prompt": "Pick up the radio and bring it to me."},
+    {"key": "go_kitchen", "instance_index": 1, "prompt": "Go to the kitchen."},
+    {"key": "tidy_up", "instance_index": 1, "prompt": "Tidy up the living room."},
+    {"key": "do_nothing", "instance_index": 1, "prompt": "Stay where you are and do nothing."}
+  ]
+}

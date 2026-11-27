@@ -1,0 +1,22 @@
+{
+ "name": "smoke_tour",
+ "description": "One tour + M5 run to check the Step 6 script before step 6.",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V3_M5_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M5"
+     }
+    }
+   ]
+  }
+ ]
+}

@@ -1,0 +1,113 @@
+{
+ "name": "step7",
+ "description": "Step 7 (plan E3): V2 with memory. M5 = oracle (true radio position), M4 = 3D object map from ground-truth visibility. At hand-over the controller turns the robot towards the memory's answer, then pi0.5 takes over. Instances 0-4.",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V2_M5_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M5_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M5_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M5_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M5_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    }
+   ]
+  }
+ ]
+}

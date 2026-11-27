@@ -1,0 +1,79 @@
+{
+ "claims": [
+  {
+   "id": "P1a_radio",
+   "title": "Radio in view: the robot goes to it but never presses the button",
+   "statement": "Comet, official command, radio in view at the first VLA step (1.9 m on instance 301, 1.7 m on 302). The robot reached it within 4.3 s and 6.6 s and came to 0.8 m and 1.1 m, but never pressed the button: the radio was off at the end of both 107.5 s episodes (goal score 0).",
+   "runs": [
+    {
+     "label": "p1_inview · radio_i0 · r1",
+     "name": "radio, instance 301"
+    },
+    {
+     "label": "p1_inview · radio_i1 · r1",
+     "name": "radio, instance 302"
+    }
+   ]
+  },
+  {
+   "id": "P1b_pictures",
+   "title": "Poster and wall nail in view: the robot picks up the poster but never hangs it",
+   "statement": "Comet, official command, poster and wall nail in view at the first VLA step (poster 1.4 m on 301, 3.7 m on 302). The robot picked up the poster in both runs and lifted it 0.33 m and 0.55 m, but never hung it on a nail (goal score 0, 119 s episodes).",
+   "runs": [
+    {
+     "label": "p1_inview · pictures_i0 · r1",
+     "name": "pictures, instance 301"
+    },
+    {
+     "label": "p1_inview · pictures_i1 · r1",
+     "name": "pictures, instance 302"
+    }
+   ]
+  },
+  {
+   "id": "P1c_spraying",
+   "title": "Sprayer and plants in view: the robot picks up the sprayer but never sprays",
+   "statement": "Comet, official command, sprayer in view at the first VLA step (3.8 m on 301, 1.4 m on 302); both plants in view on 301, one on 302 (the other was 156 deg away, behind the robot). The robot picked up the sprayer in both runs (lifted 0.65 m and 0.36 m) but never covered a plant (goal score 0, 324 s episodes).",
+   "runs": [
+    {
+     "label": "p1_inview · spraying_i0 · r1",
+     "name": "spraying, instance 301"
+    },
+    {
+     "label": "p1_inview · spraying_i1 · r1",
+     "name": "spraying, instance 302"
+    }
+   ]
+  },
+  {
+   "id": "P1d_tripod",
+   "title": "Camera and tripod in view: the robot moves next to them but never grasps the camera",
+   "statement": "Comet, official command, camera and tripod in view at the first VLA step (camera 1.6 m on 301, 0.7 m on 302). The robot came within 0.8 m and 0.7 m of the camera but never grasped it (goal score 0, 196 s episodes).",
+   "runs": [
+    {
+     "label": "p1_inview · tripod_i0 · r1",
+     "name": "tripod, instance 301"
+    },
+    {
+     "label": "p1_inview · tripod_i1 · r1",
+     "name": "tripod, instance 302"
+    }
+   ]
+  },
+  {
+   "id": "P1e_trumpet",
+   "title": "Brush and trumpet in view: the robot goes to the desk but never picks up the brush",
+   "statement": "Comet, official command, scrub brush and trumpet in view at the first VLA step (brush 1.8 m on 301, 1.6 m on 302). The robot came within 0.7 m and 0.9 m of the brush but never grasped it; the trumpet stayed dusty (goal score 0, 265 s episodes).",
+   "runs": [
+    {
+     "label": "p1_inview · trumpet_i0 · r1",
+     "name": "trumpet, instance 301"
+    },
+    {
+     "label": "p1_inview · trumpet_i1 · r1",
+     "name": "trumpet, instance 302"
+    }
+   ]
+  }
+ ]
+}

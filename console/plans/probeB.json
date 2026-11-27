@@ -1,0 +1,178 @@
+{
+ "name": "probeB",
+ "description": "Probe B (property B, incremental update): V2, but while the robot faces away the radio is moved to the floor at the robot's side (out of view). M4 keeps the old position (not re-observed); M5 knows the new one. Radio checkpoint, instances 0-4.",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "B_M0_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M5_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M4_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M0_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M5_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M4_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M0_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M5_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M4_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M0_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M5_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M4_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M0_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M5_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5",
+      "move_target": true
+     }
+    },
+    {
+     "key": "B_M4_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4",
+      "move_target": true
+     }
+    }
+   ]
+  }
+ ]
+}

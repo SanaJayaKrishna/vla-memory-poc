@@ -1,0 +1,113 @@
+{
+ "name": "step7c",
+ "description": "Property A (planner-agnostic) + memory with a policy that can succeed: the same memory blocks with Comet instead of the radio checkpoint. V2 x M0/M5 x instances 0-4.",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V2_M0_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M0_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M0_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M0_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i3",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M0_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i4",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    }
+   ]
+  }
+ ]
+}

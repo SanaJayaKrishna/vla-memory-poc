@@ -1,0 +1,173 @@
+{
+ "name": "step7b",
+ "description": "Step 7 second repeat: V2 with M0 / M5 / M4 on instances 0-4, plus the rerun of step7 V2_M4_i0 (its radio started in the robot's hand: grasp carried over the reset, fixed 14 Nov).",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V2_M4_i0_rerun",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M0_i0_b",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i0_b",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i0_b",
+     "instance_index": 0,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M0_i1_b",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i1_b",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i1_b",
+     "instance_index": 1,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M0_i2_b",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i2_b",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i2_b",
+     "instance_index": 2,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M0_i3_b",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i3_b",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i3_b",
+     "instance_index": 3,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V2_M0_i4_b",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V2_M5_i4_b",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V2_M4_i4_b",
+     "instance_index": 4,
+     "start": {
+      "mode": "look_away",
+      "target": "radio_receiver.n.01_1",
+      "look_steps": 60,
+      "memory": "M4"
+     }
+    }
+   ]
+  }
+ ]
+}

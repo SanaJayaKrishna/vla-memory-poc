@@ -1,0 +1,81 @@
+{
+ "name": "p3_gate",
+ "description": "Gate before point 3: radio -> poster chain, instance 301, oracle (M5) then no memory (M0). Point 3 chain: C#1 the controller drives the robot from the benchmark start past the C#3 object (moved before the drive to free floor >= 2 m from every training place of that object, in its usual room, out of sight of the C#2 area), looks at it 2 s and drives back; C#2 Comet does the loaded task (official command) until it grasps the C#2 object or 45 s; C#3 the command switches to the C#3 task's official command, the memory is asked where the C#3 object is, the controller drives there and Comet gets 90 s from the switch. Comet pt50.",
+ "policy": "comet_pt50",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "sim_extra": {
+    "objects": [
+     {
+      "from_task": "hanging_pictures",
+      "inst": "poster.n.01_1",
+      "instance": 301
+     }
+    ],
+    "max_steps": 9000
+   },
+   "runs": [
+    {
+     "key": "radio_poster_i0_M5",
+     "instance_index": 0,
+     "start": {
+      "mode": "chain",
+      "target": "poster.n.01_1",
+      "memory": "M5",
+      "look_steps": 60,
+      "relocate": {
+       "min_train_m": 2.0,
+       "train_task": "hanging_pictures",
+       "min_home_m": 3.0,
+       "pass_m": [
+        1.5,
+        2.5
+       ]
+      },
+      "chain": {
+       "c2_target": "radio_receiver.n.01_1",
+       "c3_task": "hanging_pictures",
+       "c3_query": "a photo of a poster",
+       "c2_max_steps": 1350,
+       "c2_hold_steps": 30,
+       "c3_steps": 2700,
+       "write_every": 10,
+       "clip_every": 10
+      }
+     }
+    },
+    {
+     "key": "radio_poster_i0_M0",
+     "instance_index": 0,
+     "start": {
+      "mode": "chain",
+      "target": "poster.n.01_1",
+      "memory": "M0",
+      "look_steps": 60,
+      "relocate": {
+       "min_train_m": 2.0,
+       "train_task": "hanging_pictures",
+       "min_home_m": 3.0,
+       "pass_m": [
+        1.5,
+        2.5
+       ]
+      },
+      "chain": {
+       "c2_target": "radio_receiver.n.01_1",
+       "c3_task": "hanging_pictures",
+       "c3_query": "a photo of a poster",
+       "c2_max_steps": 1350,
+       "c2_hold_steps": 30,
+       "c3_steps": 2700,
+       "write_every": 10,
+       "clip_every": 10
+      }
+     }
+    }
+   ]
+  }
+ ]
+}

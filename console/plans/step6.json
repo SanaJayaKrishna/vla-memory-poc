@@ -1,0 +1,94 @@
+{
+ "name": "step6",
+ "description": "Step 6 (plan V3): the robot tours the loaded rooms (teleported to each room, turns 360 deg) while the memory block records; then it starts in the room farthest from the radio, facing away. M0 hands over there; M5/M4 navigate (A* on the traversability map) to ~1 m of the memory's answer, face it, then hand over to pi0.5. Instances 0-2.",
+ "policy": "pi05_radio",
+ "repeats": 1,
+ "stages": [
+  {
+   "scene": "turning_on_radio",
+   "runs": [
+    {
+     "key": "V3_M0_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M5_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V3_M4_i0",
+     "instance_index": 0,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V3_M0_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M5_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V3_M4_i1",
+     "instance_index": 1,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    },
+    {
+     "key": "V3_M0_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M0"
+     }
+    },
+    {
+     "key": "V3_M5_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M5"
+     }
+    },
+    {
+     "key": "V3_M4_i2",
+     "instance_index": 2,
+     "start": {
+      "mode": "tour",
+      "target": "radio_receiver.n.01_1",
+      "memory": "M4"
+     }
+    }
+   ]
+  }
+ ]
+}

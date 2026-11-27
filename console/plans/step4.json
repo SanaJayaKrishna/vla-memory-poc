@@ -1,0 +1,13 @@
+{
+  "name": "step4",
+  "description": "Step 4: five benchmark tasks with Comet (pi0.5 trained on the 50 BEHAVIOR-2025 tasks), official commands, benchmark start pose, public_test instances 0 and 1. The trace records whether the task objects are in view at the start.",
+  "policy": "comet_pt50",
+  "repeats": 1,
+  "stages": [
+    {"scene": "turning_on_radio", "runs": [{"key": "radio_i0", "instance_index": 0}, {"key": "radio_i1", "instance_index": 1}]},
+    {"scene": "hanging_pictures", "runs": [{"key": "pictures_i0", "instance_index": 0}, {"key": "pictures_i1", "instance_index": 1}]},
+    {"scene": "make_microwave_popcorn", "runs": [{"key": "popcorn_i0", "instance_index": 0}, {"key": "popcorn_i1", "instance_index": 1}]},
+    {"scene": "attach_a_camera_to_a_tripod", "runs": [{"key": "tripod_i0", "instance_index": 0}, {"key": "tripod_i1", "instance_index": 1}]},
+    {"scene": "picking_up_trash", "runs": [{"key": "trash_i0", "instance_index": 0}, {"key": "trash_i1", "instance_index": 1}]}
+  ]
+}

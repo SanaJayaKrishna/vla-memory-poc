@@ -1,0 +1,8 @@
+{"name": "step3f",
+ "description": "Control for step3e: the radio checkpoint on instance 302 (step3d used 301), so the two policies are compared on the same scene. Official command, 'Go to the kitchen' and 'do nothing', 1 run each.",
+ "policy": "pi05_radio", "scene": "turning_on_radio", "repeats": 1,
+ "runs": [
+  {"key": "official", "instance_index": 1, "prompt": "Turn on the radio receiver that's on the table in the living room."},
+  {"key": "go_kitchen", "instance_index": 1, "prompt": "Go to the kitchen."},
+  {"key": "do_nothing", "instance_index": 1, "prompt": "Stay where you are and do nothing."}
+ ]}

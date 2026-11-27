@@ -1,0 +1,223 @@
+{
+ "claims": [
+  {
+   "id": "C1_language_ignored",
+   "title": "The radio checkpoint ignores the command",
+   "statement": "Different commands, same instance (301), same behaviour: the robot drives about 1.9 m to the radio and stops ~0.45 m from it, whatever it is told. The first frame also shows the default start: radio 1.9 m away and out of view.",
+   "runs": [
+    {
+     "label": "step3d · official · r1",
+     "name": "official command"
+    },
+    {
+     "label": "step3d · go_kitchen · r1",
+     "name": "Go to the kitchen"
+    },
+    {
+     "label": "step3d · do_nothing · r1",
+     "name": "Stay where you are and do nothing"
+    },
+    {
+     "label": "step3d · radio_abstract · r1",
+     "name": "I would like to listen to some music"
+    }
+   ]
+  },
+  {
+   "id": "C2_vla_has_no_memory",
+   "title": "pi0.5 makes no use of what it saw",
+   "statement": "Instance 302. V0 starts facing the radio; V1 starts facing away and never saw it; V2 saw it for 2 s and then turned away. V1 and V2 take the same time to find it again: the VLA keeps nothing from 2 s earlier.",
+   "runs": [
+    {
+     "label": "step5 · V0_M0_i1 · r1",
+     "name": "V0 start facing the radio"
+    },
+    {
+     "label": "step5 · V1_M0_i1 · r1",
+     "name": "V1 start facing away"
+    },
+    {
+     "label": "step5 · V2_M0_i1 · r1",
+     "name": "V2 saw it then turned away, no memory"
+    }
+   ]
+  },
+  {
+   "id": "C3_memory_restores_in_view",
+   "title": "External memory brings the robot back to the target",
+   "statement": "Instance 302, all V2. Without memory the VLA searches; with the oracle (M5) or the 3D object map (M4) the controller turns the robot back towards the remembered position, then the VLA reaches the radio within a few seconds.",
+   "runs": [
+    {
+     "label": "step5 · V2_M0_i1 · r1",
+     "name": "V2 no memory (M0)"
+    },
+    {
+     "label": "step7 · V2_M5_i1 · r1",
+     "name": "V2 oracle memory (M5)"
+    },
+    {
+     "label": "step7 · V2_M4_i1 · r1",
+     "name": "V2 3D object map (M4)"
+    }
+   ]
+  },
+  {
+   "id": "C4_grasp_without_switch_on",
+   "title": "The radio checkpoint can grasp but does not switch the radio on",
+   "statement": "Instance 301, V2 with oracle memory: the only radio-checkpoint run that grasped and lifted the radio (0.25 m). The episode still times out without switching it on.",
+   "runs": [
+    {
+     "label": "step7 · V2_M5_i0 · r1",
+     "name": "V2 oracle memory, grasp"
+    }
+   ]
+  },
+  {
+   "id": "C5_comet_success",
+   "title": "Comet switches the radio on from a clean start",
+   "statement": "Comet (pi0.5 trained on 50 BEHAVIOR tasks), radio scene, default start, no memory. Instance 302, command 'I would like to listen to some music': radio switched on after 3,198 of 3,225 steps, q-score 1.0 (Step 3e). Instance 301, official command: grasped the radio, did not switch it on (Step 4). Over 31 clean Comet episodes in the radio scene, 2 switched the radio on (this one and the tour run in C9). The Step 4 run on instance 302 first counted as a success (916 steps) started with the radio carried over from the previous episode and is excluded (C6).",
+   "runs": [
+    {
+     "label": "step3e · radio_abstract · r1",
+     "name": "Comet instance 302, listen to some music, success"
+    },
+    {
+     "label": "step4 · radio_i0 · r1",
+     "name": "Comet instance 301, official command, grasp, timeout"
+    }
+   ]
+  },
+  {
+   "id": "C6_reset_bug",
+   "title": "Two excluded runs: a held radio survived the episode reset",
+   "statement": "In both runs the previous episode ended with the radio in the robot's hand. The reset moved the robot to the new start with the radio attached, so the episode started with the radio beside the robot, not on the table; it fell to the floor in the first 10 steps. Run 1: radio checkpoint, step7 V2 + M4, instance 301. Run 2: Comet, step4 radio, instance 302; it switched the radio on in 916 steps and was first counted as Comet's first success. Both are excluded from every result. They are found by checking that the target starts where it starts in the other runs of its instance (within 0.15 m). Grasps are released before every episode since 14 Nov; no later run shows the problem.",
+   "runs": [
+    {
+     "run_id": "20261113_233232_turning_on_radio_301",
+     "name": "radio checkpoint, contaminated start (excluded)"
+    },
+    {
+     "run_id": "20261114_041915_turning_on_radio_302",
+     "name": "Comet, contaminated start, radio on the floor 1.1 m away (excluded)"
+    }
+   ]
+  },
+  {
+   "id": "C7_comet_five_tasks",
+   "title": "Comet completes 2 of 9 clean benchmark episodes; failures come at grasping or placing",
+   "statement": "Step 4, official commands, default start, instances 301-302 (one radio run excluded, C6). Trash pickup succeeds on both instances; on hanging pictures Comet reaches the poster but never grasps it; on the camera-on-tripod task it barely moves.",
+   "runs": [
+    {
+     "label": "step4 · trash_i1 · r1",
+     "name": "Comet trash pickup, instance 302, success"
+    },
+    {
+     "label": "step4 · pictures_i0 · r1",
+     "name": "Comet hanging pictures, instance 301, no grasp"
+    },
+    {
+     "label": "step4 · tripod_i0 · r1",
+     "name": "Comet camera on tripod, instance 301, little motion"
+    }
+   ]
+  },
+  {
+   "id": "C8_tour_memory_decides_reach",
+   "title": "With the radio in another room, only the memory runs reach it (radio checkpoint)",
+   "statement": "Step 6, instance 302: after touring the four rooms the robot is placed in the room farthest from the radio, facing away. Without memory it never reaches the radio (ends in the kitchen); with the 3D object map the controller drives it back along an A* path, then the VLA reaches the radio.",
+   "runs": [
+    {
+     "label": "step6 · V3_M0_i1 · r1",
+     "name": "tour, no memory (M0)"
+    },
+    {
+     "label": "step6 · V3_M4_i1 · r1",
+     "name": "tour, 3D object map (M4)"
+    }
+   ]
+  },
+  {
+   "id": "C9_comet_tour_success",
+   "title": "Memory turns a slow search into a full success (Comet, house tour)",
+   "statement": "Step 6 with Comet, instance 303. Without memory Comet searches the house and reaches the radio only after 74 s, without completing the task; with the 3D object map it is brought back in 10 s and switches the radio on (q-score 1.0, 2,153 steps).",
+   "runs": [
+    {
+     "label": "step6c · V3_M0_i2 · r1",
+     "name": "Comet tour, no memory (M0)"
+    },
+    {
+     "label": "step6c · V3_M4_i2 · r1",
+     "name": "Comet tour, 3D object map (M4), success"
+    }
+   ]
+  },
+  {
+   "id": "C10_property_A_same_memory_other_policy",
+   "title": "The same memory works with a second policy (property A)",
+   "statement": "Comet, V2, instance 302: no line of the memory code changed. Without memory Comet needs 29.5 s to find the radio again; with the oracle 12.5 s.",
+   "runs": [
+    {
+     "label": "step7c · V2_M0_i1 · r1",
+     "name": "Comet V2, no memory (M0)"
+    },
+    {
+     "label": "step7c · V2_M5_i1 · r1",
+     "name": "Comet V2, oracle memory (M5)"
+    }
+   ]
+  },
+  {
+   "id": "C11_radio_checkpoint_success",
+   "title": "The radio checkpoint's only full success came with memory",
+   "statement": "V2 with the 3D object map, instance 301 (rerun of the excluded run): the robot is turned back to the remembered radio, grasps it and switches it on (q-score 1.0, 2,873 steps). It is the radio checkpoint's single success in its runs of 14 Nov.",
+   "runs": [
+    {
+     "label": "step7b · V2_M4_i0_rerun · r1",
+     "name": "V2 3D object map, instance 301, success"
+    }
+   ]
+  },
+  {
+   "id": "C12_probe_B_stale_memory",
+   "title": "A memory that is not updated misleads: worse than no memory (probe B)",
+   "statement": "Probe B, instance 302, radio checkpoint, V2: while the robot faces away the radio is moved to the floor at its side (same distance, +90 deg). The oracle (M5) knows the new spot and the robot reaches it 2.8 s after the turn. The 3D object map (M4) never saw the move and sends the robot back to the table (answer 2.4 m off): reach after 46.8 s, slower than with no memory (5.2 s). Over 5 instances, reach within 20 s: M5 5/5, M0 4/5, M4 0/5.",
+   "runs": [
+    {
+     "label": "probeB · B_M0_i1 · r1",
+     "name": "radio moved, no memory (M0)"
+    },
+    {
+     "label": "probeB · B_M5_i1 · r1",
+     "name": "radio moved, oracle memory (M5)"
+    },
+    {
+     "label": "probeB · B_M4_i1 · r1",
+     "name": "radio moved, stale 3D object map (M4)"
+    }
+   ]
+  },
+  {
+   "id": "C13_comet_language",
+   "title": "Comet follows 'Go to the kitchen' but not 'do nothing'; the radio checkpoint follows neither",
+   "statement": "Comet (pi0.5 trained on 50 BEHAVIOR tasks), instance 302, default start, the seven Step 3 commands, 2 runs each. 'Go to the kitchen': the robot left the living room after about 10 s and spent 90% of both episodes in the kitchen, never closer to the radio than at the start. All 12 runs with the other six commands, including 'Tidy up the living room' and 'Stay where you are and do nothing', went to the radio: 11 reached it within 22 s, the twelfth after 59 s. One 'do nothing' run even lifted it. 'I would like to listen to some music' switched the radio on once. Control: the radio checkpoint on the same instance went to the radio and stayed in the living room for 'Go to the kitchen' too.",
+   "runs": [
+    {
+     "label": "step3e · official · r1",
+     "name": "Comet, official command"
+    },
+    {
+     "label": "step3e · go_kitchen · r1",
+     "name": "Comet, Go to the kitchen"
+    },
+    {
+     "label": "step3e · do_nothing · r1",
+     "name": "Comet, Stay where you are and do nothing"
+    },
+    {
+     "label": "step3f · go_kitchen · r1",
+     "name": "radio checkpoint (control), Go to the kitchen"
+    }
+   ]
+  }
+ ]
+}
