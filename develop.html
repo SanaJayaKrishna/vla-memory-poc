@@ -31,11 +31,13 @@
 <main id="main" class="wrap page has-toc">
 <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
   <li><a href="#layout">Repository layout</a></li>
+  <li><a href="#ours">Written here vs reused</a></li>
   <li><a href="#code">Code map</a></li>
   <li><a href="#flow">How a run flows</a></li>
   <li><a href="#memory">Add a memory block</a></li>
   <li><a href="#plans">Write a plan</a></li>
   <li><a href="#analysis">Analyse and build evidence</a></li>
+  <li><a href="#tests">Tests</a></li>
   <li><a href="#training">Training (prepared)</a></li>
   <li><a href="#next">Next steps</a></li>
   <li><a href="#problems">Problems already solved</a></li>
@@ -62,11 +64,53 @@
 │   │                          prompt-aware policy servers, CLIP service, evidence builder, training script
 │   ├── tools/                 batch runner, control, analysis, comparison tables, pipelines
 │   ├── plans/                 the 23 experiment plans, from step3d to p3_main
+│   ├── tests/                 offline tests of the start controller and memory blocks (fake robot)
 │   └── docs/HANDBOOK.md       the full operations handbook
+├── analysis/                  one-off checks, figures and diagnoses (training placements, maps,
+│                              relocation replay, CLIP re-scoring of the picture memory)
+├── scripts/                   the Hugging Face → workstation relay for the human demos
 ├── docker/                    Dockerfile (OS layer) and the image build / test / push scripts
 ├── poc/                       Isaac Sim launch test; the parked WebRTC attempt
 └── patches/openpi/poc.py      the robot-name fix for openpi (poc/R1Pro)</code></pre>
 <p>Not in the repository: the Python environments, BEHAVIOR data, checkpoints, run outputs and the full evidence packs (see <a href="container.html">Container</a> and <a href="results.html#evidence">Evidence index</a>). The hostname in the copied code is the placeholder <code>gpu-host</code>.</p>
+
+<h2 id="ours">Written here vs reused</h2>
+<p>The simulator, the benchmark, the VLA and the CLIP model were downloaded and used unchanged. <strong>Everything that connects them and every memory block was written for this POC</strong>: about 6,900 lines of Python and shell, plus 23 experiment plans. No memory implementation was downloaded. Published memories (visual RAG, keyframes with a vision-language model, ConceptGraphs-style scene graphs, trained memories) were surveyed, and simple blocks were built instead, so that memory could be the only variable and nothing needed training or a large vision-language model.</p>
+<h3>Written for this POC</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Part</th><th>Where</th><th class="num">Lines</th><th>What it does</th></tr></thead>
+  <tbody>
+    <tr><td><strong>Memory blocks and start controller</strong></td><td><code>console/container/pm_memory.py</code></td><td class="num">1,057</td><td>the memory interface (<code>write</code> / <code>query</code> / <code>ask</code>), M3 picture memory (CLIP), M4 object map, M5 oracle, M6 room memory; start conditions, relocation away from training placements, the three-part chains, and the controller that turns or drives the robot (A* on the free-floor map)</td></tr>
+    <tr><td>Sim server</td><td><code>console/container/sim_server.py</code></td><td class="num">491</td><td>keeps a task loaded and runs each episode through BEHAVIOR's own evaluator; HTTP API; extra objects; clean-scene restore</td></tr>
+    <tr><td>Live policy and tracer</td><td><code>console/container/pm_live.py</code></td><td class="num">412</td><td>the evaluator's WebSocket policy plus live frames, the typed command, Stop, the third-person camera and the per-step trace</td></tr>
+    <tr><td>Prompt-aware policy servers</td><td><code>serve_b1k_prompt.py</code>, <code>serve_comet_prompt.py</code></td><td class="num">195</td><td>pass the typed command to π0.5; make Comet's checkpoint run against BEHAVIOR <code>main</code></td></tr>
+    <tr><td>CLIP service</td><td><code>console/container/clip_server.py</code></td><td class="num">116</td><td>image and text embeddings over HTTP for the picture memory</td></tr>
+    <tr><td>Evidence builder</td><td><code>console/container/evidence.py</code> + specs</td><td class="num">341</td><td>claim sheets, videos and indexes from a spec</td></tr>
+    <tr><td>Training (prepared, not run)</td><td><code>train_poc5.py</code>, stubs in <code>og_shim/</code></td><td class="num">143</td><td>fine-tuning Comet on the five tasks; loader stand-ins</td></tr>
+    <tr><td>PM Console app</td><td><code>console/app.py</code>, <code>pm/</code>, <code>views/</code>, <code>run.sh</code></td><td class="num">1,628</td><td>the Streamlit interface: Live, System, Benchmark, Results, Terminals</td></tr>
+    <tr><td>Batch, control and analysis tools</td><td><code>console/tools/</code></td><td class="num">1,221</td><td>plan runner, server control, metrics, comparison tables, figures, video helpers, pipelines</td></tr>
+    <tr><td>Experiment plans</td><td><code>console/plans/</code></td><td class="num">23 files</td><td>every experiment as data: scenes, instances, start conditions, memory blocks</td></tr>
+    <tr><td>Tests</td><td><code>console/tests/</code>, <code>container/test_*.py</code></td><td class="num">361</td><td>start controller and memory blocks with a fake robot; prompt wrapper; policy-server client</td></tr>
+    <tr><td>One-off analyses</td><td><code>analysis/</code></td><td class="num">376</td><td>training placements, house maps, relocation replay, proprioception check, CLIP re-scoring</td></tr>
+    <tr><td>Data relay</td><td><code>scripts/b1k_relay.py</code></td><td class="num">129</td><td>human demos from Hugging Face to the workstation</td></tr>
+    <tr><td>Container and image</td><td><code>docker/</code>, <code>poc/</code></td><td class="num">368</td><td>OS-layer Dockerfile, image build/test/push, Isaac Sim launch test</td></tr>
+    <tr><td>openpi patch</td><td><code>patches/openpi/poc.py</code></td><td class="num">21</td><td>registers <code>poc/R1Pro</code> with the evaluator's robot name</td></tr>
+  </tbody>
+</table></div>
+<h3>Reused unchanged</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Component</th><th>Used for</th></tr></thead>
+  <tbody>
+    <tr><td>BEHAVIOR-1K / OmniGibson at <code>b544acb</code></td><td>simulator wrapper, tasks and goal checks, the evaluator (<code>BatchedEvaluator</code>), robot config, scene and object assets</td></tr>
+    <tr><td>NVIDIA Isaac Sim 6.0.1</td><td>physics and rendering</td></tr>
+    <tr><td>openpi, BEHAVIOR fork at <code>0cc8e35</code></td><td>π0.5 model code, the policy-server base (<code>serve_b1k.py</code>) and its WebSocket server</td></tr>
+    <tr><td>openpi-comet at <code>4bb2aa7</code></td><td>Comet's model and training code</td></tr>
+    <tr><td>Checkpoints</td><td>the radio checkpoint (BEHAVIOR baselines) and Comet <code>pi05-b1kpt50-cs32</code></td></tr>
+    <tr><td>CLIP ViT-L/14 (with Hugging Face transformers)</td><td>the image–text model inside the picture memory; the memory logic around it is ours</td></tr>
+    <tr><td>Four BEHAVIOR v3.7.2 / <code>main</code> files in <code>og_shim/</code></td><td>copied unmodified (MIT) for the training loader</td></tr>
+  </tbody>
+</table></div>
+<p>The third-party repositories are unmodified at their pinned commits. The only addition is <code>poc.py</code> in openpi; the Comet server and <code>og_shim</code> supply stand-in modules at import time instead of editing upstream files.</p>
 
 <h2 id="code">Code map</h2>
 <div class="table-wrap"><table>
@@ -165,6 +209,15 @@
   <li><strong>Start-position check.</strong> <code>analyze.py</code> flags a run whose target starts more than 0.15 m from where it starts in other runs of the same instance. Run it over all batches of a policy together (for example <code>analyze.py step3e step4 step7c step6c</code>): per batch it cannot flag an instance with one run. This check retracted one reported success.</li>
   <li><strong>Evidence packs.</strong> In the container (env <code>behavior6</code>): <code>python /workspace/code/poc/console/evidence.py &lt;spec.json&gt; /workspace/outputs/&lt;pack&gt;</code>. For each claim it copies the runs' videos and draws keyframe sheets (third-person on top, robot cameras below) plus <code>index.md</code> and <code>index.csv</code>.</li>
 </ul>
+
+<h2 id="tests">Tests</h2>
+<p>The start controller and memory blocks can be tested without the simulator: <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/tree/main/console/tests"><code>console/tests/</code></a> drives <code>pm_memory.py</code> with a fake robot, fake objects and a fake camera. They need a Python with torch, such as the container's <code>behavior6</code>.</p>
+<pre><code>cd /workspace/code/vla-memory-poc/console/tests          # inside the container
+PY=/root/miniconda3/envs/behavior6/bin/python
+$PY test_start.py ../container                  # face / away / look_away with M0, M5, M4 -&gt; START CONTROLLER TESTS PASS
+$PY test_tour.py ../container test_start.py     # house tour in a fake two-room house  -&gt; TOUR TESTS PASS
+$PY test_probe_b.py ../container test_start.py  # target moved while facing away        -&gt; PROBE B TESTS PASS</code></pre>
+<p>All three passed on 27 Nov 2026 against the code in the repository. They cover the phase-1 start modes; the point 2 relocation and point 3 chains were checked with gate runs in the simulator. Run them after any change to <code>pm_memory.py</code>, and add a case when you add a memory block. The policy-side checks (<code>test_prompt_wrapper.py</code>, <code>test_policy_client.py</code>) are on the <a href="console.html#debug">PM Console → Debug</a> section.</p>
 
 <h2 id="training">Training (prepared, not run)</h2>
 <p>Training was allowed from 18 Nov to try to get non-zero task success, so that memory could be tested on completing tasks. Everything is ready; nothing has been trained.</p>
