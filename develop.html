@@ -237,22 +237,7 @@
 <p><strong>Lessons worth keeping:</strong> pin commits for everything you want to reproduce (git branches drift); check validity across all batches, not per batch; restore the whole scene between runs; and fix the analysis rules before the runs.</p>
 
 <h2 id="troubleshooting">Troubleshooting</h2>
-<div class="table-wrap"><table>
-  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
-  <tbody>
-    <tr><td>Browser: “localhost refused to connect”</td><td>wrong port or the tunnel isn't running</td><td>open http://localhost:8510; restart the tunnel; <code>console/run.sh status</code></td></tr>
-    <tr><td>Terminals tab blank</td><td>port 7681 not forwarded, or ttyd is down</td><td>forward 7681 too; <code>run.sh restart</code></td></tr>
-    <tr><td>Robot does the radio routine whatever you type</td><td>(1) stock server, (2) wrong scene loaded, (3) the radio checkpoint knows one task</td><td>(1) switch to the prompt-aware server; (2) Live → 1 · Scene → Load this scene; (3) use Comet</td></tr>
-    <tr><td>“Switching scene…” never finishes</td><td>the old sim server didn't exit</td><td>keep Live open; after 2 min use Force-close, or cancel the scene change</td></tr>
-    <tr><td>Third-person picture grey</td><td>camera inside a lamp, wall or ceiling</td><td>lower the height or shorten the distance, then Apply</td></tr>
-    <tr><td>▶ Run greyed out</td><td>the sim server isn't idle, or the command is empty</td><td>wait or Stop; type a command</td></tr>
-    <tr><td>Benchmark button greyed out</td><td>the sim server is running, or no policy server is ready</td><td>stop the sim server; start a policy server</td></tr>
-    <tr><td>Policy server stays “loading”</td><td>checkpoint loading (1–2 min) or an error</td><td>System → Logs → <code>policy_server.log</code>; check GPU memory</td></tr>
-    <tr><td><code>KeyError: 'robot::proprio'</code></td><td>started with <code>--robot b1k/R1Pro</code></td><td>use <code>--robot poc/R1Pro</code></td></tr>
-    <tr><td>Gymnasium “Casting input x to numpy array” labelled as error</td><td>a warning that Isaac Sim's logger labels as an error</td><td>ignore</td></tr>
-  </tbody>
-</table></div>
-<p>More in the full <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/console/docs/HANDBOOK.md">operations handbook</a> and on the <a href="container.html#issues">Container</a> page.</p>
+<p>Starting, stopping and debugging the console and its servers (health checks, log locations, running each server by hand, stuck states, symptoms and fixes) are on the <a href="console.html#debug">PM Console → Debug</a> section. Setup problems are on the <a href="container.html#issues">Container</a> page, and everything else is in the full <a href="https://github.com/SanaJayaKrishna/vla-memory-poc/blob/main/console/docs/HANDBOOK.md">operations handbook</a>.</p>
 
 </article>
 </main>

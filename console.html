@@ -32,8 +32,10 @@
 <aside class="toc"><nav aria-label="On this page"><p>On this page</p><ol>
   <li><a href="#what">What it is</a></li>
   <li><a href="#architecture">Architecture and ports</a></li>
-  <li><a href="#start">Install and start</a></li>
+  <li><a href="#start">Start, step by step</a></li>
+  <li><a href="#stop">Stop and restart</a></li>
   <li><a href="#pages">The five pages</a></li>
+  <li><a href="#debug">Debug</a></li>
   <li><a href="#api">Sim server API</a></li>
   <li><a href="#policy">Policy servers</a></li>
   <li><a href="#batch">Batch runs</a></li>
@@ -116,17 +118,62 @@
   </tbody>
 </table></div>
 
-<h2 id="start">Install and start</h2>
-<p>On the host, once (the console needs Python 3, tmux and Docker access for its user):</p>
+<h2 id="start">Start, step by step</h2>
+<p>The console runs on the GPU workstation (the host), next to the container, and you open it from your own computer through an SSH tunnel. A full start, from a stopped console to a first run, takes about 5–7 minutes, most of it loading the checkpoint and the scene.</p>
+
+<h3>0. Once: install</h3>
+<p>Needs on the host: the container <code>persistent_memory</code> built and running (see <a href="container.html">Container</a>), Python 3, tmux, curl, and a user in the <code>docker</code> group.</p>
 <pre><code>cd vla-memory-poc/console
-python3 -m venv .venv &amp;&amp; .venv/bin/pip install --upgrade pip &amp;&amp; .venv/bin/pip install -r requirements.txt
-mkdir -p bin &amp;&amp; curl -L -o bin/ttyd https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64 &amp;&amp; chmod +x bin/ttyd
-./run.sh start          # also: stop | restart | status</code></pre>
-<p><code>run.sh</code> starts a tmux session <code>pm-console</code> with two windows: the Streamlit app on <code>127.0.0.1:8510</code>, and ttyd on <code>127.0.0.1:7681</code>, which opens <code>tmux new -A -s &lt;name&gt;</code> with the name taken from the URL, so one port serves many terminals. Paths, ports, the container's <code>docker run</code> command and the policy-server catalogue are in <code>console/pm/config.py</code>.</p>
-<p>From your computer:</p>
-<pre><code>ssh -N -L 8510:localhost:8510 -L 7681:localhost:7681 &lt;gpu-host&gt;</code></pre>
-<p>Then open <strong>http://localhost:8510</strong>. In VS Code connected to the host, the Ports tab (Forward a Port 8510 and 7681) does the same. The console does not start at boot: after a reboot run <code>./run.sh start</code> again, then start the policy and sim servers from the System page.</p>
-<p>A typical session: open the tunnel and the console; check the sidebar; on <strong>System</strong>, start a policy server (1–2 min to load) and the sim server with a task (3–5 min); then work on <strong>Live</strong> or run a batch.</p>
+python3 -m venv .venv
+.venv/bin/pip install --upgrade pip &amp;&amp; .venv/bin/pip install -r requirements.txt      # streamlit, requests, pandas
+mkdir -p bin &amp;&amp; curl -L -o bin/ttyd https://github.com/tsl0922/ttyd/releases/download/1.7.7/ttyd.x86_64
+chmod +x bin/ttyd run.sh &amp;&amp; bin/ttyd --version</code></pre>
+<p>Paths, ports, the container's <code>docker run</code> command and the policy-server catalogue are in <code>console/pm/config.py</code>. If your folders are not at the default <code>PM_ROOT</code> (<code>/home/jk/docker/persistent_memory</code>), change it there; each value can also be overridden by an environment variable of the same name. <code>tools/clip_start.sh</code> expects the console at <code>~/pm_console</code>; adjust its path if yours is elsewhere.</p>
+
+<h3>1. Start the app (host)</h3>
+<pre><code>cd vla-memory-poc/console
+./run.sh start
+# port 8510: listening
+# port 7681: listening
+# open: ssh -N -L 8510:localhost:8510 -L 7681:localhost:7681 ...   -&gt;  http://localhost:8510</code></pre>
+<p><code>run.sh</code> starts a tmux session <code>pm-console</code> with two windows: <strong>app</strong> (Streamlit on <code>127.0.0.1:8510</code>, output also in <code>logs/app.log</code>) and <strong>ttyd</strong> (web terminals on <code>127.0.0.1:7681</code>; each browser tab opens <code>tmux new -A -s &lt;name&gt;</code>, so one port serves many terminals). If the session already exists it says “already running” and only prints the status. If it reports “missing .venv” or “missing bin/ttyd”, redo step 0.</p>
+
+<h3>2. Open it from your computer</h3>
+<pre><code>ssh -N -L 8510:localhost:8510 -L 7681:localhost:7681 &lt;user&gt;@&lt;gpu-host&gt;</code></pre>
+<p>Leave that command running (it prints nothing) and open <strong>http://localhost:8510</strong>. Both ports travel over the one SSH connection. In VS Code connected to the host, the Ports tab (Forward a Port 8510 and 7681) does the same; if VS Code picks another local port, use the one it shows.</p>
+
+<h3>3. Check the sidebar</h3>
+<p>It shows the container (should be <em>running</em>), the policy server, the sim server and the GPU memory in use. If the container is stopped or missing, use <strong>System → Container → Start</strong> (or <strong>Create</strong>).</p>
+
+<h3>4. Start a policy server (System page)</h3>
+<p>Choose the checkpoint and press <strong>Start</strong>. The badge goes from <em>loading</em> to <em>ready</em> in 1–2 minutes (ready = <code>/healthz</code> answers on port 8000).</p>
+<ul>
+  <li><code>pi05_radio</code>: π0.5 fine-tuned on <code>turning_on_radio</code> only.</li>
+  <li><code>comet_pt50</code>: π0.5 trained on 50 tasks; use it for every other task. Its first query takes about 37 s while JAX compiles.</li>
+</ul>
+
+<h3>5. Start the sim server (System page, or Live → 1 · Scene)</h3>
+<p>Choose the task, the <code>public_test</code> instance index (0–19; index 0 is instance 301) and, optionally, the whole house. Loading takes 3–5 minutes (about 5 minutes more on the very first launch after a new container, while Isaac Sim compiles its shaders). The Live page refreshes itself and shows the last lines of <code>sim_server.log</code> until the state reaches <em>idle</em>.</p>
+
+<h3>6. Only for the picture memory (M3): start CLIP</h3>
+<pre><code>cd vla-memory-poc/console &amp;&amp; tools/clip_start.sh      # prints "CLIP server ready" within 2 minutes</code></pre>
+
+<h3>7. Run</h3>
+<p>On <strong>Live</strong>, pick or type a command under <strong>2 · Command</strong> and press <strong>▶ Run</strong>. For experiments, use a plan and <code>tools/batch.py</code> (see <a href="#batch">Batch runs</a>).</p>
+
+<h2 id="stop">Stop and restart</h2>
+<div class="table-wrap"><table>
+  <thead><tr><th>To stop</th><th>How</th><th>Frees</th></tr></thead>
+  <tbody>
+    <tr><td>The sim server</td><td>Live → Simulator session → Stop the sim server, or System → Sim server → Stop</td><td>about 13 GB of GPU memory</td></tr>
+    <tr><td>The policy server</td><td>System → Policy server → Stop</td><td>about 34–35 GB of GPU memory</td></tr>
+    <tr><td>The CLIP service</td><td><code>docker exec persistent_memory pkill -f "python -u clip_server.py"</code></td><td>about 1.6 GB</td></tr>
+    <tr><td>The console itself</td><td><code>./run.sh stop</code> (your terminal tmux sessions keep running)</td><td>ports 8510 and 7681</td></tr>
+    <tr><td>Everything in the container</td><td>System → Container → Stop, or <code>docker stop persistent_memory</code></td><td>all of the above</td></tr>
+  </tbody>
+</table></div>
+<p><code>./run.sh restart</code> restarts the app and the terminals, for example after editing <code>app.py</code>, <code>pm/</code> or <code>views/</code>. Servers in the container keep running across a console restart.</p>
+<p><strong>After a reboot of the host</strong> the container comes back by itself (<code>--restart unless-stopped</code>), but the console and the servers do not: run <code>./run.sh start</code>, then steps 2–6.</p>
 
 <h2 id="pages">The five pages</h2>
 <p>The sidebar always shows the container state, the policy server (<em>ready</em> means it answers on port 8000), the sim server state and the GPU memory in use.</p>
@@ -169,6 +216,114 @@ mkdir -p bin &amp;&amp; curl -L -o bin/ttyd https://github.com/tsl0922/ttyd/rele
 
 <h3>Terminals</h3>
 <p>Browser terminals on the host; each tab is a tmux session. Open an existing session or a new one by name. <strong>Close tab</strong> hides it and the session keeps running; <strong>Kill session</strong> ends it. Sessions survive closing the browser, not a reboot. <code>docker exec -it persistent_memory bash</code> enters the container.</p>
+
+<h2 id="debug">Debug</h2>
+<p>Most problems sit in one of four places: the tunnel, the app itself, a server inside the container, or the GPU. Check them in that order.</p>
+
+<h3>Quick health check</h3>
+<p>The container uses the host network, so every server port can be checked from the host.</p>
+<pre><code>cd vla-memory-poc/console
+./run.sh status                                    # are 8510 (app) and 7681 (terminals) listening?
+tmux ls                                            # pm-console (app + ttyd) and your terminal sessions
+docker ps --filter name=persistent_memory          # is the container up?
+nvidia-smi --query-gpu=memory.used,memory.total,utilization.gpu --format=csv
+
+# what runs inside the container
+docker exec persistent_memory pgrep -af "sim_server|serve_b1k|serve_comet|clip_server|omnigibson.eval"
+curl -s http://127.0.0.1:8600/status | head -c 600; echo                  # sim server: state, step, last_error
+curl -s -o /dev/null -w "%{http_code}\n" http://127.0.0.1:8000/healthz    # policy server: 200 = up
+curl -s http://127.0.0.1:8610/health; echo                                 # CLIP service, if started</code></pre>
+<p>The sim server's <code>state</code> is one of <code>starting</code>, <code>loading</code>, <code>idle</code>, <code>running</code>, <code>stopping</code> or <code>error</code>; with <code>error</code>, <code>last_error</code> says why.</p>
+
+<h3>Where the logs are</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>What</th><th>File (host)</th><th>Also shown in the console</th></tr></thead>
+  <tbody>
+    <tr><td>The app (Streamlit, with Python tracebacks)</td><td><code>console/logs/app.log</code></td><td>—</td></tr>
+    <tr><td>Web terminals</td><td><code>console/logs/ttyd.log</code></td><td>—</td></tr>
+    <tr><td>Sim server</td><td><code>$PM_ROOT/workspace/outputs/console/logs/sim_server.log</code></td><td>System → Logs; Live while loading</td></tr>
+    <tr><td>Policy server</td><td><code>…/outputs/console/logs/policy_server.log</code></td><td>System → Logs</td></tr>
+    <tr><td>CLIP service</td><td><code>…/outputs/console/logs/clip_server.log</code></td><td>—</td></tr>
+    <tr><td>Benchmark run</td><td><code>…/outputs/console/bench/&lt;id&gt;/eval.log</code></td><td>Benchmark page; System → Logs</td></tr>
+    <tr><td>Isaac Sim (Kit)</td><td><code>$PM_ROOT/workspace/code/BEHAVIOR-1K/OmniGibson/appdata/local/logs/Kit/OmniGibson/3.9/kit_*.log</code></td><td>—</td></tr>
+    <tr><td>Batches and pipelines</td><td><code>console/logs/batch_&lt;plan&gt;.log</code>, <code>pipeline*.log</code></td><td>—</td></tr>
+    <tr><td>Every button's exact command, exit code and output</td><td>—</td><td>System → Command log (kept per browser session)</td></tr>
+  </tbody>
+</table></div>
+<pre><code>tail -f $PM_ROOT/workspace/outputs/console/logs/sim_server.log      # follow a server while it starts</code></pre>
+
+<h3>Watch the app itself</h3>
+<ul>
+  <li><code>tmux attach -t pm-console</code> shows the Streamlit window live, including tracebacks. <code>Ctrl-b n</code> switches to the ttyd window; <code>Ctrl-b d</code> detaches. Don't press <code>Ctrl-C</code> there: that stops the app.</li>
+  <li>To debug a page without touching the running console, start a second copy in the foreground on a spare port, tunnel that port too, and open <code>http://localhost:8511</code>. Errors print in the terminal and on the page. It controls the same container, so don't press buttons in both copies at once.</li>
+</ul>
+<pre><code>cd vla-memory-poc/console
+.venv/bin/streamlit run app.py --server.address 127.0.0.1 --server.port 8511 --server.headless true</code></pre>
+
+<h3>Run a server by hand</h3>
+<p>Each Start button first copies <code>console/container/</code> into the container (<code>/workspace/code/poc/console/</code>), then runs a command with <code>docker exec -d … bash -lc "&lt;command&gt; &gt; &lt;log&gt; 2&gt;&amp;1"</code>. When a server fails to start, run the same command in a terminal, without <code>-d</code> and without the log redirect, and watch it. The sidebar sees servers started this way too, because it looks for them by process name and port. <code>Ctrl-C</code> stops them.</p>
+<pre><code># 1. copy the container scripts in (the console does this before every start)
+docker cp console/container/. persistent_memory:/workspace/code/poc/console/
+docker exec -it persistent_memory bash
+
+# 2a. policy server, radio checkpoint (key pi05_radio)
+cd /workspace/code/openpi &amp;&amp; source /root/.local/bin/env &amp;&amp; source /workspace/poc.env &amp;&amp; \
+XLA_PYTHON_CLIENT_MEM_FRACTION=0.35 uv run python /workspace/code/poc/console/serve_b1k_prompt.py \
+  --robot poc/R1Pro --task b1k/turning_on_radio --repo-id $REPO_ID_RADIO \
+  --policy.config pi05_b1k --policy.dir $CKPT_RADIO --control_mode receding_horizon --action_horizon 16 --port 8000
+
+# 2b. or policy server, Comet (key comet_pt50)
+cd /workspace/code/openpi-comet &amp;&amp; XLA_PYTHON_CLIENT_MEM_FRACTION=0.35 .venv/bin/python \
+  /workspace/code/poc/console/serve_comet_prompt.py --task-name turning_on_radio \
+  --policy-config pi05_b1k-pt50_cs32_bs64_lr2.5e-5_step50k \
+  --policy-dir /workspace/checkpoints/openpi_comet/pi05-b1kpt50-cs32 --port 8000
+
+# 3. sim server (in a second terminal inside the container)
+source /root/miniconda3/etc/profile.d/conda.sh &amp;&amp; conda activate behavior6 &amp;&amp; cd /workspace/code/poc/console &amp;&amp; \
+python -u sim_server.py --task-name turning_on_radio --instance-index 0 --policy-port 8000 --policy-label "by hand"</code></pre>
+
+<h3>Test the pieces in isolation</h3>
+<pre><code># inside the container
+# does a policy server answer correctly? (fake observations: action shape, finite values, timing)
+cd /workspace/code/openpi &amp;&amp; .venv/bin/python /workspace/code/poc/console/test_policy_client.py --port 8000 --prompt "Go to the kitchen."
+# the prompt-aware wrapper, with a fake model: no checkpoint, no GPU
+cd /workspace/code/openpi &amp;&amp; JAX_PLATFORMS=cpu .venv/bin/python /workspace/code/poc/console/test_prompt_wrapper.py</code></pre>
+
+<h3>Stuck states</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Situation</th><th>What to do</th></tr></thead>
+  <tbody>
+    <tr><td>“Switching scene…” never finishes</td><td>A scene change stops the old sim server, waits for its process to exit, then starts the new one; the request is stored in <code>console/state.json</code> (<code>pending_sim</code>) and the Live page finishes it. Keep Live open. After 2 minutes a <strong>Force-close</strong> button appears; <strong>Cancel the scene change</strong> drops the request.</td></tr>
+    <tr><td>The sim server won't stop</td><td>Stop asks it to shut down over HTTP, then sends SIGINT. By hand: <code>docker exec persistent_memory pkill -INT -f sim_server.py</code>; last resort <code>pkill -KILL -f sim_server.py</code>.</td></tr>
+    <tr><td>Wrong or two policy servers on port 8000</td><td>System → Policy server → Stop, then Start the one you want; or <code>.venv/bin/python tools/ctl.py switch-policy &lt;key&gt;</code>, which stops whatever runs and starts the chosen one. By hand: <code>docker exec persistent_memory pkill -INT -f "serve_b1k|serve_comet"</code>.</td></tr>
+    <tr><td>An edited container script has no effect</td><td>The copy into the container happens when a server starts: restart that server, e.g. <code>.venv/bin/python tools/ctl.py reload-sim &lt;task&gt;</code>.</td></tr>
+    <tr><td>Stop pressed while the run was <em>queued</em></td><td>It is ignored; press Stop again once the state shows <em>running</em>.</td></tr>
+    <tr><td>GPU out of memory</td><td>Only one Isaac Sim at a time: stop the sim server before a Benchmark run, and stop every server (about 50 GB) before training.</td></tr>
+    <tr><td>CLIP never becomes ready</td><td>Read <code>clip_server.log</code>. CLIP must run with the openpi environment's Python (its torch has Blackwell kernels); <code>tools/clip_start.sh</code> does that.</td></tr>
+  </tbody>
+</table></div>
+
+<h3>Symptoms and fixes</h3>
+<div class="table-wrap"><table>
+  <thead><tr><th>Symptom</th><th>Cause</th><th>Fix</th></tr></thead>
+  <tbody>
+    <tr><td>Browser: “localhost refused to connect”</td><td>wrong port (8501) or the tunnel isn't running</td><td>open http://localhost:8510; restart the tunnel; <code>./run.sh status</code> on the host</td></tr>
+    <tr><td>Console down after a reboot</td><td><code>run.sh</code> doesn't start at boot</td><td><code>./run.sh start</code></td></tr>
+    <tr><td>Terminals tab blank</td><td>port 7681 not forwarded, or ttyd is down</td><td>forward 7681 too; <code>./run.sh restart</code></td></tr>
+    <tr><td>Live: “The sim server is not running”</td><td>not started, or still loading</td><td>start it; loading takes 3–5 min and the page refreshes itself</td></tr>
+    <tr><td>Yellow warning “official serve_b1k.py”</td><td>the stock server, which ignores typed commands, is on port 8000</td><td><strong>Switch to the prompt-aware π0.5 server</strong></td></tr>
+    <tr><td>The robot does the radio routine whatever you type</td><td>(1) stock server; (2) wrong scene loaded; (3) the radio checkpoint knows one task</td><td>(1) switch servers; (2) Live → 1 · Scene → Load this scene; (3) use <code>comet_pt50</code></td></tr>
+    <tr><td>Picked a preset but the run is in the old task</td><td>presets only fill the command box</td><td>Live → 1 · Scene → choose the task → Load this scene</td></tr>
+    <tr><td>Third-person picture grey</td><td>camera inside a lamp, wall or ceiling</td><td>lower the height or shorten the distance, then Apply</td></tr>
+    <tr><td>▶ Run greyed out</td><td>the sim server isn't <em>idle</em>, or the command is empty</td><td>wait or Stop; type a command</td></tr>
+    <tr><td>Benchmark button greyed out</td><td>the sim server is running, or no policy server is ready</td><td>stop the sim server; start a policy server</td></tr>
+    <tr><td>Policy server stays <em>loading</em></td><td>checkpoint still loading (1–2 min), or it failed</td><td>System → Logs → <code>policy_server.log</code>; check GPU memory</td></tr>
+    <tr><td><code>KeyError: 'robot::proprio'</code> in a server log</td><td>started with <code>--robot b1k/R1Pro</code></td><td>use <code>--robot poc/R1Pro</code> (the <code>poc.py</code> patch)</td></tr>
+    <tr><td>Error lines about gymnasium “Casting input x to numpy array”</td><td>a warning that Isaac Sim's logger labels as an error</td><td>ignore</td></tr>
+    <tr><td>First sim start takes about 5 min longer</td><td>Isaac Sim compiles its shaders once</td><td>wait; later starts are faster</td></tr>
+  </tbody>
+</table></div>
+<p>Setup problems (driver, warp, Isaac Sim versions) are on the <a href="container.html#issues">Container</a> page; problems solved during the experiments are on <a href="develop.html#problems">Continue the work</a>.</p>
 
 <h2 id="api">Sim server API</h2>
 <p>The sim server starts its HTTP thread first (so the console can show <code>loading</code>), builds the same configuration as <code>omnigibson.eval.eval</code>, loads Isaac Sim, the house, the robot and the task, and then waits for commands. Isaac Sim is driven only from the main thread, which takes commands from a queue.</p>
